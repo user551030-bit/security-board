@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>ITファイナンス・ボード（モック）</title>
+<style>
+:root{
+  --bg:#f5f3ee; --card:#ffffff; --ink:#1d2733; --sub:#5d6875; --line:#e3ded3;
+  --navy:#1f3a5f; --navy2:#2d5582; --gold:#a8822e; --gold-l:#f3ead6;
+  --red:#b4442f; --red-l:#f8e5e0; --amber:#b9801c; --amber-l:#fbf0dc; --green:#2f7a55; --green-l:#e2f1e8;
+  --c1:#2d5582; --c2:#a8822e; --c3:#3f7f6e; --c4:#7a5a8c;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Hiragino Sans","Yu Gothic UI","Meiryo",system-ui,sans-serif;font-size:14px;line-height:1.6}
+a{color:var(--navy2)}
+.mockbar{background:var(--gold);color:#fff;text-align:center;font-size:12px;padding:4px 8px;letter-spacing:.05em}
+header{background:var(--navy);color:#fff;padding:16px 20px 0}
+.hwrap{max-width:1200px;margin:0 auto}
+.brand{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+.brand h1{font-size:20px;margin:0;font-weight:700;letter-spacing:.04em}
+.brand .tag{font-size:12px;color:#c9d6e6}
+.concept{font-size:12.5px;color:#dbe4ef;margin:8px 0 12px;max-width:900px}
+nav{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none}
+nav a{color:#c9d6e6;text-decoration:none;padding:10px 14px;font-size:13.5px;white-space:nowrap;border-bottom:3px solid transparent}
+nav a.on{color:#fff;border-bottom-color:var(--gold);font-weight:600}
+main{max-width:1200px;margin:0 auto;padding:20px}
+h2{font-size:17px;margin:4px 0 12px;color:var(--navy)}
+h3{font-size:14.5px;margin:0 0 10px;color:var(--navy)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px;margin-bottom:16px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:16px}
+.tile{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 16px;border-top:3px solid var(--navy2)}
+.tile .k{font-size:12px;color:var(--sub)}
+.tile .v{font-size:24px;font-weight:700;color:var(--navy);margin-top:2px;font-feature-settings:"tnum"}
+.tile .s{font-size:11.5px;color:var(--sub)}
+.tile.warn{border-top-color:var(--red)} .tile.warn .v{color:var(--red)}
+.tile.gold{border-top-color:var(--gold)} .tile.gold .v{color:var(--gold)}
+.grid2{display:grid;grid-template-columns:3fr 2fr;gap:16px}
+@media(max-width:860px){.grid2{grid-template-columns:1fr}}
+.insight{display:flex;gap:10px;padding:10px 0;border-bottom:1px dashed var(--line)}
+.insight:last-child{border-bottom:none}
+.insight .n{flex:0 0 26px;height:26px;border-radius:50%;background:var(--gold-l);color:var(--gold);font-weight:700;display:flex;align-items:center;justify-content:center;font-size:13px}
+.insight b{color:var(--navy)}
+.tblwrap{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}
+th{background:#f8f6f1;color:var(--sub);font-weight:600;font-size:12px;position:sticky;top:0}
+th.sort{cursor:pointer;user-select:none}
+th.sort:hover{color:var(--navy)}
+td.num,th.num{text-align:right;font-feature-settings:"tnum"}
+tr.click{cursor:pointer}
+tr.click:hover td{background:#faf8f3}
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.filters input,.filters select{padding:7px 10px;border:1px solid var(--line);border-radius:7px;background:#fff;font-size:13px;font-family:inherit}
+.filters input{min-width:200px}
+.pill{display:inline-block;padding:1px 8px;border-radius:10px;font-size:11.5px;font-weight:600}
+.cat1{background:#e6edf5;color:var(--c1)} .cat2{background:var(--gold-l);color:var(--c2)} .cat3{background:#e2efeb;color:var(--c3)} .cat4{background:#efe8f3;color:var(--c4)}
+.up{color:var(--red);font-weight:600} .down{color:var(--green);font-weight:600}
+.badge{display:inline-block;padding:1px 7px;border-radius:4px;font-size:11px;font-weight:600}
+.b-red{background:var(--red-l);color:var(--red)} .b-amber{background:var(--amber-l);color:var(--amber)} .b-green{background:var(--green-l);color:var(--green)} .b-gray{background:#eceae4;color:var(--sub)} .b-navy{background:#e6edf5;color:var(--navy2)}
+.sysh{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap}
+.sysh .id{font-size:12px;color:var(--sub)}
+.sysh h2{font-size:20px;margin:2px 0 6px}
+.back{font-size:13px;text-decoration:none;color:var(--sub)}
+.mini{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin:12px 0 4px}
+.mini div{background:#f8f6f1;border-radius:8px;padding:8px 12px}
+.mini .k{font-size:11.5px;color:var(--sub)} .mini .v{font-size:16px;font-weight:700;color:var(--navy)}
+.subtabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin:8px 0 14px}
+.subtabs button{background:none;border:none;padding:8px 16px;font-size:14px;cursor:pointer;color:var(--sub);border-bottom:3px solid transparent;font-family:inherit}
+.subtabs button.on{color:var(--navy);border-bottom-color:var(--gold);font-weight:600}
+.contract{border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin-bottom:12px;background:#fff}
+.contract .top{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:baseline}
+.contract .ttl{font-weight:700;color:var(--navy);font-size:15px}
+.contract .amt{font-size:18px;font-weight:700;color:var(--navy);font-feature-settings:"tnum"}
+.kv{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:6px 16px;margin:10px 0;font-size:13px}
+.kv span{color:var(--sub);font-size:12px;display:block}
+.scope{font-size:12.5px;color:var(--ink);background:#f8f6f1;border-radius:6px;padding:6px 10px}
+.scope .unclear{background:var(--amber-l);color:var(--amber);padding:0 4px;border-radius:3px}
+.ai{margin-top:10px;font-size:11.5px;color:var(--sub);display:flex;gap:12px;flex-wrap:wrap;align-items:center;border-top:1px dashed var(--line);padding-top:8px}
+.ai .chip{background:#eef2f7;color:var(--navy2);border-radius:10px;padding:1px 8px;font-weight:600}
+.hist{font-size:12.5px;margin-top:8px}
+.hist div{padding:3px 0}
+.cal{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+.month{background:#fff;border:1px solid var(--line);border-radius:10px;padding:12px 14px;min-height:120px}
+.month h4{margin:0 0 8px;font-size:14px;color:var(--navy);display:flex;justify-content:space-between}
+.month h4 small{color:var(--sub);font-weight:400}
+.ev{font-size:12.5px;padding:5px 8px;border-radius:6px;margin-bottom:5px;background:#f8f6f1;cursor:pointer;border-left:3px solid var(--line)}
+.ev.near{background:var(--red-l);border-left-color:var(--red)}
+.ev.mid{background:var(--amber-l);border-left-color:var(--amber)}
+.ev .d{font-weight:700;font-feature-settings:"tnum";margin-right:6px}
+.ev .t{font-size:11px;color:var(--sub)}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--sub);margin-bottom:12px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:4px;vertical-align:-1px}
+.issue{display:flex;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+.issue:last-child{border-bottom:none}
+.issue .ic{flex:0 0 auto}
+.issue .tt{font-weight:700;color:var(--navy)}
+.issue .ds{font-size:13px;color:var(--ink)}
+svg text{font-family:inherit}
+.note{font-size:12px;color:var(--sub)}
+footer{max-width:1200px;margin:0 auto;padding:10px 20px 40px;font-size:11.5px;color:var(--sub)}
+</style>
+</head>
+<body>
+<div class="mockbar">架空データによるイメージ（モック）です。実在の企業・システム・取引先・金額とは関係ありません。</div>
+<header><div class="hwrap">
+  <div class="brand"><h1>ITファイナンス・ボード</h1><span class="tag">システム台帳 × 契約 × 財務</span></div>
+  <p class="concept">全37システムの運用委託契約と財務情報を、システム台帳の番号で1か所に突き合わせます。契約書は AI が社内の保管場所から読み取って項目を抽出し、財務の数字は会計システムから取り込む想定です。</p>
+  <nav id="nav">
+    <a href="#summary" data-r="summary">経営サマリー</a>
+    <a href="#list" data-r="list">システム一覧</a>
+    <a href="#calendar" data-r="calendar">契約カレンダー</a>
+    <a href="#gov" data-r="gov">増額・ガバナンス</a>
+  </nav>
+</div></header>
+<main id="app"></main>
+<footer>モック（イメージ共有用）。数値はすべて架空です。基準日: 2026-12-07。金額の単位は百万円（1億円＝100百万円）。</footer>
+
+<script>
+"use strict";
+/* ===== 基準日と道具 ===== */
+const TODAY = new Date(2026, 11, 7);
+const CATS = ["店舗系", "受発注・物流系", "決済・会計系", "本部・共通系"];
+const CATCLS = {"店舗系":"cat1","受発注・物流系":"cat2","決済・会計系":"cat3","本部・共通系":"cat4"};
+const CATCOL = {"店舗系":"#2d5582","受発注・物流系":"#a8822e","決済・会計系":"#3f7f6e","本部・共通系":"#7a5a8c"};
+function rngOf(seed){ return function(){ seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+const rng = rngOf(20261207);
+const pick = a => a[Math.floor(rng() * a.length)];
+const rint = (a, b) => a + Math.floor(rng() * (b - a + 1));
+function addMonths(d, m){ const x = new Date(d); x.setMonth(x.getMonth() + m); return x; }
+function addDays(d, n){ const x = new Date(d); x.setDate(x.getDate() + n); return x; }
+const pad = n => String(n).padStart(2, "0");
+const fmtD = d => d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate());
+const days = d => Math.round((d - TODAY) / 86400000);
+function yen(m){ m = Math.round(m); if (Math.abs(m) >= 100) return (m / 100).toFixed(1) + "億円"; return m + "百万円"; }
+function yenN(m){ return Math.round(m).toLocaleString("ja-JP"); }
+function pct(v){ const s = (v * 100).toFixed(1); return (v > 0 ? "+" : "") + s + "%"; }
+function esc(s){ return String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])); }
+
+/* ===== 架空の取引先 ===== */
+const VENDORS = ["Aシステムズ","Bソリューションズ","Cテクノロジー","Dネットワークス","E情報サービス","Fクラウド","Gデータ","Hサポート"];
+const SUBV = {"ライセンス":["Lソフトウェア","Mライセンス販売","Aシステムズ","Bソリューションズ"], "クラウド":["Fクラウド","Nクラウドサービス","Gデータ"], "保守":VENDORS, "運用":VENDORS};
+
+/* ===== システム台帳（架空）: 番号, 名前, 分類, 主ベンダー, 年間運用費(百万円), 取得額(百万円), 取得年度, 老朽度・脆弱性リスク(0-100) ===== */
+const RAW = [
+ ["店舗端末管理",0,"A",420,900,2019,72],["POS",0,"A",980,3200,2023,38],["店舗ネットワーク",0,"D",610,1100,2018,80],
+ ["発注端末",0,"A",260,1400,2022,45],["電子棚札",0,"F",95,600,2025,18],["店舗カメラ・映像",0,"H",140,300,2017,77],
+ ["店舗勤怠",0,"E",48,120,2016,83],["店舗バックオフィス",0,"B",310,700,2020,66],["冷機・設備監視",0,"C",72,180,2015,88],
+ ["店内サイネージ",0,"F",36,150,2024,22],
+ ["受発注基幹",1,"B",1250,4800,2021,70],["物流連携",1,"C",380,900,2019,74],["需要予測",1,"G",210,500,2024,30],
+ ["商品マスタ",1,"B",160,420,2018,69],["取引先EDI",1,"C",230,380,2014,92],["配送計画",1,"G",120,260,2022,41],
+ ["倉庫管理",1,"C",175,520,2020,58],["在庫管理",1,"B",140,300,2023,35],["品質・トレーサビリティ",1,"H",28,90,2021,50],
+ ["決済ゲートウェイ",2,"D",540,1600,2022,47],["電子マネー連携",2,"D",290,600,2019,64],["クレジット中継",2,"D",260,450,2016,86],
+ ["会計基幹",2,"E",330,1200,2017,79],["経費精算",2,"F",22,0,0,25],["売上集計",2,"B",190,400,2019,62],
+ ["収納代行",2,"D",150,350,2018,71],["ポイント",2,"G",410,1300,2024,33],["加盟店会計",2,"E",280,800,2016,84],
+ ["人事",3,"E",85,300,2020,55],["給与",3,"E",60,200,2015,81],["グループウェア",3,"F",110,0,0,20],
+ ["ID管理・認証",3,"A",95,220,2021,60],["データ分析基盤",3,"G",340,900,2025,26],["社内ポータル",3,"H",18,40,2017,73],
+ ["文書管理",3,"H",26,60,2018,68],["問い合わせ窓口",3,"B",130,250,2019,57],["ネット通販",3,"F",360,700,2023,40]
+];
+const LIFE = 5, FY = 2026;
+const SCOPE = {
+  "運用":["24時間監視","障害の一次対応","定型運用（バッチ・バックアップ）","月次報告"],
+  "保守":["ハードウェア・ソフトウェア保守","障害時の部品交換","修正プログラムの適用"],
+  "ライセンス":["製品の利用ライセンス（年額）","バージョンアップの権利"],
+  "クラウド":["クラウド基盤の利用料（従量）","バックアップ保管"]
+};
+const REASONS = ["技術者の単価上昇","円安によるライセンス費の上昇","対応範囲の追加（口頭での依頼の積み上げ）","クラウド利用量の増加","セキュリティ対応の追加作業","老朽化による保守部品の調達難","利用店舗数・取引量の増加"];
+const APPROVALS = [["承認済み","b-green"],["承認済み","b-green"],["審議中","b-amber"],["事後承認（契約変更なし）","b-red"],["差し戻し","b-gray"]];
+
+const SYS = RAW.map((r, i) => {
+  const [name, ci, v, opex, acq, ay, risk] = r;
+  const id = "SYS-" + pad(i + 1);
+  const el = ay ? FY - ay : 99;
+  const dep = ay && el < LIFE ? acq / LIFE : 0;
+  const remain = ay ? Math.max(0, acq * (1 - el / LIFE)) : 0;
+  // 5年の運用費推移（最新年度＝opex）
+  const op5 = [opex];
+  for (let k = 0; k < 4; k++){ let g = -0.03 + rng() * 0.12; if (rng() < 0.12) g += 0.15; op5.unshift(op5[0] / (1 + g)); }
+  return { id, name, cat: CATS[ci], vendor: v + ({A:"システムズ",B:"ソリューションズ",C:"テクノロジー",D:"ネットワークス",E:"情報サービス",F:"クラウド",G:"データ",H:"サポート"})[v],
+           opex, acq, ay, risk, dep, remain, op5, yoy: op5[4] / op5[3] - 1, contracts: [] };
+});
+
+/* ===== 契約（AI が契約書から抽出した体裁） ===== */
+let CID = 0;
+SYS.forEach(s => {
+  const n = s.opex >= 300 ? 3 + (rng() < 0.5 ? 1 : 0) : s.opex >= 60 ? 2 + (rng() < 0.4 ? 1 : 0) : 1 + (rng() < 0.5 ? 1 : 0);
+  let types = s.ay ? ["運用","保守","ライセンス","クラウド"] : ["クラウド","運用","ライセンス","保守"];
+  types = types.slice(0, n);
+  const w = types.map((t, i) => i === 0 ? 2.2 + rng() : 0.4 + rng());
+  const ws = w.reduce((a, b) => a + b, 0);
+  types.forEach((t, i) => {
+    const vendor = i === 0 ? s.vendor : pick(SUBV[t]);
+    const term = pick([1,1,2,3]);
+    let start = new Date(rint(2022, 2026), rint(0, 11), 1);
+    if (start > TODAY) start = addMonths(start, -12);
+    let end = addDays(addMonths(start, term * 12), -1);
+    while (end < TODAY){ start = addDays(end, 1); end = addDays(addMonths(start, term * 12), -1); }
+    const auto = rng() < 0.62;
+    const noticeM = pick([1,3,3,6]);
+    const notice = addMonths(addDays(end, 1), -noticeM);
+    const scope = SCOPE[t].slice();
+    const unclear = (t === "運用" || t === "保守") && rng() < 0.3;
+    if (unclear) scope.push("軽微な改修（範囲の定義なし）");
+    const incs = [];
+    if (rng() < 0.45){
+      const k = 1 + (rng() < 0.3 ? 1 : 0);
+      for (let j = 0; j < k; j++){
+        const ap = pick(APPROVALS);
+        incs.push({ date: addDays(TODAY, -rint(10, 900)), rate: rint(3, 25) / 100, reason: pick(REASONS), status: ap[0], cls: ap[1] });
+      }
+      incs.sort((a, b) => b.date - a.date);
+    }
+    const amount = s.opex * w[i] / ws;
+    const conf = unclear ? 0.70 + rng() * 0.1 : 0.88 + rng() * 0.11;
+    const stY = start.getFullYear();
+    s.contracts.push({ cid: "C-" + String(++CID).padStart(3, "0"), sys: s, type: t, vendor, start, end, term, auto, noticeM, notice, scope, unclear, incs, amount,
+      file: s.id + "_" + (t === "ライセンス" ? "ライセンス許諾契約書" : t === "クラウド" ? "クラウドサービス利用規約_注文書" : t + "業務委託契約書") + "_" + stY + ".pdf",
+      exd: "2026-12-0" + rint(1, 5), conf });
+  });
+});
+// 物語の都合: 契約書が見つからない契約（請求のみ）を1件
+const NOFILE = SYS[33].contracts[0]; NOFILE.file = null; NOFILE.conf = 0;
+const ALLC = SYS.flatMap(s => s.contracts);
+ALLC.forEach(c => { c.next = c.notice >= TODAY ? c.notice : null; c.nextAny = Math.min(days(c.end), c.notice >= TODAY ? days(c.notice) : 9999); });
+SYS.forEach(s => { s.nextRenew = s.contracts.map(c => c.end).sort((a, b) => a - b)[0]; s.incCount = s.contracts.filter(c => c.incs.some(x => days(x.date) >= -365)).length; });
+
+/* ===== 集計 ===== */
+const SUM = {
+  opex: SYS.reduce((a, s) => a + s.opex, 0),
+  dep: SYS.reduce((a, s) => a + s.dep, 0),
+  remain: SYS.reduce((a, s) => a + s.remain, 0),
+  ncon: ALLC.length,
+  near90: ALLC.filter(c => (days(c.notice) >= 0 && days(c.notice) <= 90) || (days(c.end) >= 0 && days(c.end) <= 90)).length,
+  inc: ALLC.filter(c => c.incs.some(x => days(x.date) >= -365)).length,
+  opexPrev: SYS.reduce((a, s) => a + s.op5[3], 0)
+};
+const VSUM = {}; ALLC.forEach(c => VSUM[c.vendor] = (VSUM[c.vendor] || 0) + c.amount);
+const VLIST = Object.entries(VSUM).sort((a, b) => b[1] - a[1]);
+
+/* ===== 画面 ===== */
+const app = document.getElementById("app");
+const catPill = c => `<span class="pill ${CATCLS[c]}">${c}</span>`;
+const yoyCell = v => `<span class="${v > 0.05 ? "up" : v < 0 ? "down" : ""}">${pct(v)}</span>`;
+function link(s){ return `<a href="#sys/${s.id}">${s.id} ${esc(s.name)}</a>`; }
+
+function viewSummary(){
+  const top = SYS.filter(s => s.dep === 0 && s.ay).sort((a, b) => (b.opex * b.risk) - (a.opex * a.risk))[0];
+  const v1 = VLIST[0], v2 = VLIST[1];
+  const autoNear = ALLC.filter(c => c.auto && days(c.notice) >= 0 && days(c.notice) <= 90);
+  const incAmt = ALLC.reduce((a, c) => a + c.incs.filter(x => days(x.date) >= -365).reduce((b, x) => b + c.amount * x.rate / (1 + x.rate), 0), 0);
+  const postApp = ALLC.reduce((a, c) => a + c.incs.filter(x => x.status.startsWith("事後")).length, 0);
+  app.innerHTML = `
+  <h2>経営サマリー <span class="note">（2026年度・全37システム）</span></h2>
+  <div class="tiles">
+    <div class="tile"><div class="k">年間IT運用費（委託・保守・ライセンス）</div><div class="v">${yen(SUM.opex)}</div><div class="s">前年度 ${yen(SUM.opexPrev)}（${pct(SUM.opex / SUM.opexPrev - 1)}）</div></div>
+    <div class="tile"><div class="k">年間の減価償却費</div><div class="v">${yen(SUM.dep)}</div><div class="s">償却中 ${SYS.filter(s => s.dep > 0).length} システム</div></div>
+    <div class="tile"><div class="k">償却残（帳簿に残る金額）</div><div class="v">${yen(SUM.remain)}</div><div class="s">償却終了済み ${SYS.filter(s => s.ay && s.dep === 0).length} システム</div></div>
+    <div class="tile gold"><div class="k">契約件数</div><div class="v">${SUM.ncon}件</div><div class="s">取引先 ${VLIST.length} 社</div></div>
+    <div class="tile warn"><div class="k">90日以内に更新・解約申入れ期限</div><div class="v">${SUM.near90}件</div><div class="s">うち自動更新 ${autoNear.length} 件</div></div>
+    <div class="tile warn"><div class="k">この1年で増額した契約</div><div class="v">${SUM.inc}件</div><div class="s">増額分 年 約${yen(incAmt)}</div></div>
+  </div>
+  <div class="grid2">
+    <div class="card"><h3>年間費用 × 老朽度・脆弱性リスク</h3>
+      <div class="note" style="margin-bottom:6px">右上ほど「お金がかかり、古く、危ない」。円の大きさ＝償却残（小さい円は償却がほぼ終わったもの）。円を押すと詳細へ。</div>
+      ${scatter()}
+    </div>
+    <div class="card"><h3>見えてきたこと</h3>
+      <div class="insight"><div class="n">1</div><div><b>${link(top)}</b> は償却が終わっているのに、運用費だけで年${yen(top.opex)}。リスク評価も ${top.risk} 点と高く、<b>建て替え・統合の検討候補</b>です。</div></div>
+      <div class="insight"><div class="n">2</div><div>取引先の上位2社（${v1[0]}・${v2[0]}）で、年額の <b>${Math.round((v1[1] + v2[1]) / SUM.opex * 100)}%</b> を占めています。価格交渉力が弱く、<b>増額要請を断りにくい構図</b>です。</div></div>
+      <div class="insight"><div class="n">3</div><div>自動更新の契約 <b>${autoNear.length}件</b> が、90日以内に解約申入れ期限を迎えます。見直さずに期限を過ぎると、同じ条件で更新されます。また、契約を変えずに請求だけ上がった「事後承認」の増額が <b>${postApp}件</b> あります。</div></div>
+      <p class="note" style="margin:8px 0 0">※ 気づきは、台帳・契約・財務の突き合わせから自動で文章にする想定です。</p>
+    </div>
+  </div>
+  <div class="card"><h3>分類別の年間費用</h3>${catBars()}</div>`;
+}
+
+function scatter(){
+  const W = 640, H = 380, L = 60, R = 20, T = 16, B = 46;
+  const cost = s => s.opex + s.dep;
+  const ymin = Math.log10(15), ymax = Math.log10(2000);
+  const X = v => L + (v / 100) * (W - L - R);
+  const Y = v => T + (1 - (Math.log10(v) - ymin) / (ymax - ymin)) * (H - T - B);
+  let g = `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="散布図">`;
+  g += `<rect x="${X(60)}" y="${T}" width="${X(100) - X(60)}" height="${Y(200) - T}" fill="#f8e5e0" opacity=".55"/>`;
+  g += `<text x="${X(99)}" y="${T + 14}" text-anchor="end" font-size="11" fill="#b4442f" font-weight="700">要注意（高コスト×高リスク）</text>`;
+  [20, 50, 100, 200, 500, 1000, 2000].forEach(v => { g += `<line x1="${L}" x2="${W - R}" y1="${Y(v)}" y2="${Y(v)}" stroke="#ece8df"/><text x="${L - 6}" y="${Y(v) + 4}" text-anchor="end" font-size="10.5" fill="#5d6875">${v >= 100 ? v / 100 + "億" : v + "百万"}</text>`; });
+  [0, 20, 40, 60, 80, 100].forEach(v => { g += `<line y1="${T}" y2="${H - B}" x1="${X(v)}" x2="${X(v)}" stroke="#ece8df"/><text x="${X(v)}" y="${H - B + 16}" text-anchor="middle" font-size="10.5" fill="#5d6875">${v}</text>`; });
+  g += `<text x="${(L + W - R) / 2}" y="${H - 8}" text-anchor="middle" font-size="11.5" fill="#1d2733">老朽度・脆弱性リスク（点）→</text>`;
+  g += `<text x="14" y="${(T + H - B) / 2}" text-anchor="middle" font-size="11.5" fill="#1d2733" transform="rotate(-90 14 ${(T + H - B) / 2})">年間費用（運用費＋償却費）→</text>`;
+  const sorted = SYS.slice().sort((a, b) => b.remain - a.remain);
+  sorted.forEach(s => {
+    const r = 5 + Math.sqrt(s.remain) * 0.55;
+    const hot = s.risk >= 60 && cost(s) >= 200;
+    g += `<a href="#sys/${s.id}"><circle cx="${X(s.risk)}" cy="${Y(cost(s))}" r="${r}" fill="${CATCOL[s.cat]}" fill-opacity="${hot ? .85 : .45}" stroke="${hot ? "#b4442f" : "#fff"}" stroke-width="${hot ? 2 : 1}"><title>${s.id} ${s.name}｜年間費用 ${yen(cost(s))}｜リスク ${s.risk}｜償却残 ${yen(s.remain)}</title></circle>`;
+    if (hot || cost(s) > 900) g += `<text x="${X(s.risk) + r + 3}" y="${Y(cost(s)) + 4}" font-size="10.5" fill="#1d2733" font-weight="600">${s.name}</text>`;
+    g += `</a>`;
+  });
+  let lx = L + 6;
+  CATS.forEach(c => { g += `<circle cx="${lx + 5}" cy="${H - B + 30}" r="5" fill="${CATCOL[c]}"/><text x="${lx + 14}" y="${H - B + 34}" font-size="10.5" fill="#5d6875">${c}</text>`; lx += 30 + c.length * 11; });
+  return g + `</svg>`;
+}
+
+function catBars(){
+  const rows = CATS.map(c => { const ss = SYS.filter(s => s.cat === c); return { c, opex: ss.reduce((a, s) => a + s.opex, 0), dep: ss.reduce((a, s) => a + s.dep, 0), n: ss.length }; });
+  const mx = Math.max(...rows.map(r => r.opex + r.dep));
+  return rows.map(r => `<div style="display:flex;align-items:center;gap:10px;margin:8px 0;font-size:13px">
+    <div style="flex:0 0 120px">${catPill(r.c)} <span class="note">${r.n}</span></div>
+    <div style="flex:1;background:#f1eee7;border-radius:4px;height:20px;display:flex;overflow:hidden">
+      <div style="width:${r.opex / mx * 100}%;background:${CATCOL[r.c]}"></div><div style="width:${r.dep / mx * 100}%;background:${CATCOL[r.c]};opacity:.4"></div></div>
+    <div style="flex:0 0 150px;text-align:right;font-feature-settings:'tnum'">${yen(r.opex)} <span class="note">＋償却 ${yen(r.dep)}</span></div></div>`).join("") +
+    `<div class="note">濃い色＝運用費、薄い色＝減価償却費</div>`;
+}
+
+let LST = { q: "", cat: "", sort: "opex", dir: -1 };
+function viewList(){
+  const cols = [["id","番号"],["name","システム名"],["cat","分類"],["vendor","主ベンダー"],["nc","契約数",1],["opex","年間運用費",1],["dep","年間償却費",1],["remain","償却残",1],["nextRenew","次の契約更新",0],["yoy","前年比",1]];
+  let rows = SYS.filter(s => (!LST.cat || s.cat === LST.cat) && (!LST.q || (s.id + s.name + s.vendor).includes(LST.q)));
+  const val = (s, k) => k === "nc" ? s.contracts.length : s[k];
+  rows.sort((a, b) => { const x = val(a, LST.sort), y = val(b, LST.sort); return (x > y ? 1 : x < y ? -1 : 0) * LST.dir; });
+  const tot = rows.reduce((a, s) => a + s.opex, 0);
+  app.innerHTML = `<h2>システム一覧</h2>
+  <div class="filters">
+    <input id="q" placeholder="番号・システム名・ベンダーで検索" value="${esc(LST.q)}">
+    <select id="cat"><option value="">すべての分類</option>${CATS.map(c => `<option ${c === LST.cat ? "selected" : ""}>${c}</option>`).join("")}</select>
+    <span class="note" style="align-self:center">${rows.length} システム／年間運用費 ${yen(tot)}</span>
+  </div>
+  <div class="card" style="padding:0"><div class="tblwrap"><table>
+    <thead><tr>${cols.map(c => `<th class="sort ${c[2] ? "num" : ""}" data-k="${c[0]}">${c[1]}${LST.sort === c[0] ? (LST.dir > 0 ? " ▲" : " ▼") : ""}</th>`).join("")}</tr></thead>
+    <tbody>${rows.map(s => { const dd = days(s.nextRenew); return `<tr class="click" data-id="${s.id}">
+      <td>${s.id}</td><td><b>${esc(s.name)}</b></td><td>${catPill(s.cat)}</td><td>${s.vendor}</td>
+      <td class="num">${s.contracts.length}</td><td class="num">${yenN(s.opex)}</td><td class="num">${s.dep ? yenN(s.dep) : "－"}</td><td class="num">${s.remain ? yenN(s.remain) : "－"}</td>
+      <td>${fmtD(s.nextRenew)} ${dd <= 90 ? `<span class="badge b-red">${dd}日後</span>` : ""}</td><td class="num">${yoyCell(s.yoy)}</td></tr>`; }).join("")}</tbody>
+  </table></div></div>
+  <p class="note">金額の単位: 百万円。行を押すとシステムごとの契約・財務を表示します。</p>`;
+  document.getElementById("q").oninput = e => { LST.q = e.target.value; viewList(); const q = document.getElementById("q"); q.focus(); q.setSelectionRange(q.value.length, q.value.length); };
+  document.getElementById("cat").onchange = e => { LST.cat = e.target.value; viewList(); };
+  app.querySelectorAll("th.sort").forEach(th => th.onclick = () => { const k = th.dataset.k; if (LST.sort === k) LST.dir *= -1; else { LST.sort = k; LST.dir = (k === "id" || k === "name" || k === "nextRenew") ? 1 : -1; } viewList(); });
+  app.querySelectorAll("tr.click").forEach(tr => tr.onclick = () => location.hash = "#sys/" + tr.dataset.id);
+}
+
+let SUBTAB = "contract";
+function viewSys(id){
+  const s = SYS.find(x => x.id === id); if (!s){ location.hash = "#list"; return; }
+  const sumC = s.contracts.reduce((a, c) => a + c.amount, 0);
+  app.innerHTML = `<a class="back" href="#list">← システム一覧へ</a>
+  <div class="card" style="margin-top:8px">
+    <div class="sysh"><div><div class="id">${s.id}　${catPill(s.cat)}</div><h2>${esc(s.name)}</h2><div class="note">主ベンダー: ${s.vendor}　／　契約 ${s.contracts.length} 件</div></div>
+      <div style="text-align:right"><div class="note">老朽度・脆弱性リスク</div><div style="font-size:26px;font-weight:700;color:${s.risk >= 70 ? "var(--red)" : s.risk >= 50 ? "var(--amber)" : "var(--green)"}">${s.risk}<span style="font-size:13px"> / 100</span></div><div class="note">※脆弱性対応ボードの台帳と同じ番号で連携する想定</div></div></div>
+    <div class="mini">
+      <div><div class="k">年間運用費</div><div class="v">${yen(s.opex)}</div></div>
+      <div><div class="k">前年比</div><div class="v">${yoyCell(s.yoy)}</div></div>
+      <div><div class="k">年間償却費</div><div class="v">${s.dep ? yen(s.dep) : "－"}</div></div>
+      <div><div class="k">償却残</div><div class="v">${s.remain ? yen(s.remain) : "－"}</div></div>
+      <div><div class="k">次の契約更新</div><div class="v">${fmtD(s.nextRenew)}</div></div>
+    </div>
+  </div>
+  <div class="subtabs"><button data-t="contract" class="${SUBTAB === "contract" ? "on" : ""}">契約（${s.contracts.length}）</button><button data-t="fin" class="${SUBTAB === "fin" ? "on" : ""}">財務</button></div>
+  <div id="subv"></div>`;
+  app.querySelectorAll(".subtabs button").forEach(b => b.onclick = () => { SUBTAB = b.dataset.t; viewSys(id); });
+  const sv = document.getElementById("subv");
+  if (SUBTAB === "contract"){
+    sv.innerHTML = s.contracts.map(c => {
+      const dn = days(c.notice), de = days(c.end);
+      const nb = dn < 0 ? `<span class="badge b-gray">申入れ期限 経過</span>` : dn <= 90 ? `<span class="badge b-red">申入れ期限まで ${dn}日</span>` : dn <= 180 ? `<span class="badge b-amber">申入れ期限まで ${dn}日</span>` : "";
+      return `<div class="contract">
+        <div class="top"><div><span class="badge b-navy">${c.type}</span> <span class="ttl">${c.vendor}</span> <span class="note">${c.cid}</span> ${nb}</div><div class="amt">年 ${yen(c.amount)}</div></div>
+        <div class="kv">
+          <div><span>契約期間</span>${fmtD(c.start)} 〜 ${fmtD(c.end)}（${c.term}年）</div>
+          <div><span>自動更新</span>${c.auto ? `<b style="color:var(--amber)">あり</b>（申し入れがなければ同条件で${c.term}年更新）` : "なし（更新時に再契約）"}</div>
+          <div><span>解約・条件変更の申入れ期限</span>${fmtD(c.notice)}（満了の${c.noticeM}か月前）</div>
+          <div><span>満了まで</span>${de}日</div>
+        </div>
+        <div class="scope"><span class="note">含まれる範囲: </span>${c.scope.map(x => x.includes("定義なし") ? `<span class="unclear">${x}</span>` : x).join("、")}</div>
+        ${c.incs.length ? `<div class="hist"><b style="font-size:12.5px">増額の履歴</b>${c.incs.map(x => `<div>${fmtD(x.date)}　<span class="up">+${Math.round(x.rate * 100)}%</span>　${x.reason}　<span class="badge ${x.cls}">${x.status}</span></div>`).join("")}</div>` : `<div class="hist note">増額の履歴: なし</div>`}
+        <div class="ai">${c.file ? `<span class="chip">AI抽出</span><span>抽出元: ${c.file}</span><span>抽出日: ${c.exd}</span><span>確信度: <b style="color:${c.conf < 0.8 ? "var(--amber)" : "var(--green)"}">${Math.round(c.conf * 100)}%</b>${c.conf < 0.8 ? "（範囲の記載があいまい。人の確認が必要）" : ""}</span>` : `<span class="chip" style="background:var(--red-l);color:var(--red)">契約書なし</span><span>請求書は毎月届いているが、保管場所に契約書が見つからない（AIが突き合わせできず）</span>`}</div>
+      </div>`; }).join("") + `<p class="note">契約の年額合計 ${yen(sumC)}（＝台帳の年間運用費）</p>`;
+  } else {
+    sv.innerHTML = `<div class="grid2">
+      <div class="card"><h3>資産と償却</h3>
+        ${s.ay ? `<div class="kv" style="grid-template-columns:1fr 1fr">
+          <div><span>取得額</span><b>${yen(s.acq)}</b></div>
+          <div><span>取得年度</span>${s.ay}年度（耐用年数 ${LIFE}年）</div>
+          <div><span>年間償却費</span><b>${s.dep ? yen(s.dep) : "0（償却終了）"}</b></div>
+          <div><span>償却残</span><b>${s.remain ? yen(s.remain) : "0"}</b></div>
+          <div><span>償却終了</span>${s.ay + LIFE}年度${s.dep === 0 ? `（${FY - s.ay - LIFE}年前に終了）` : ""}</div>
+        </div>${deprBar(s)}` : `<p>クラウドサービス（月額・年額の利用料）のため、資産・償却はありません。費用はすべて運用費に計上されます。</p>`}
+      </div>
+      <div class="card"><h3>年間運用費の推移（5年）</h3>${opexChart(s)}
+        <p class="note">5年で ${pct(s.op5[4] / s.op5[0] - 1)}。${s.dep === 0 && s.ay ? "償却が終わったあとも運用費は続いています。" : ""}</p></div>
+    </div>`;
+  }
+}
+function deprBar(s){
+  const used = 1 - s.remain / s.acq;
+  return `<div style="margin-top:8px"><div class="note">償却の進み具合 ${Math.round(used * 100)}%</div>
+  <div style="background:#f1eee7;border-radius:4px;height:14px;overflow:hidden"><div style="width:${used * 100}%;height:100%;background:var(--navy2)"></div></div></div>`;
+}
+function opexChart(s){
+  const W = 420, H = 200, L = 46, B = 28, T = 14, R = 10;
+  const mx = Math.max(...s.op5) * 1.15;
+  const bw = (W - L - R) / 5 * 0.55;
+  let g = `<svg viewBox="0 0 ${W} ${H}" width="100%">`;
+  for (let k = 0; k <= 4; k++){ const v = mx * k / 4, y = H - B - (v / mx) * (H - B - T); g += `<line x1="${L}" x2="${W - R}" y1="${y}" y2="${y}" stroke="#ece8df"/><text x="${L - 6}" y="${y + 4}" text-anchor="end" font-size="10" fill="#5d6875">${Math.round(v)}</text>`; }
+  s.op5.forEach((v, i) => {
+    const x = L + (W - L - R) / 5 * (i + 0.5) - bw / 2, h = (v / mx) * (H - B - T), y = H - B - h;
+    g += `<rect x="${x}" y="${y}" width="${bw}" height="${h}" rx="3" fill="${i === 4 ? "#1f3a5f" : "#9fb3cc"}"/><text x="${x + bw / 2}" y="${y - 4}" text-anchor="middle" font-size="10.5" fill="#1d2733">${Math.round(v)}</text><text x="${x + bw / 2}" y="${H - 9}" text-anchor="middle" font-size="10.5" fill="#5d6875">${FY - 4 + i}年度</text>`;
+  });
+  return g + `</svg><div class="note">単位: 百万円</div>`;
+}
+
+function viewCalendar(){
+  const ev = [];
+  ALLC.forEach(c => {
+    if (days(c.notice) >= 0 && days(c.notice) <= 366) ev.push({ d: c.notice, kind: "申入れ期限", c });
+    if (days(c.end) >= 0 && days(c.end) <= 366) ev.push({ d: c.end, kind: "満了・更新", c });
+  });
+  ev.sort((a, b) => a.d - b.d);
+  let html = `<h2>契約カレンダー <span class="note">（今後12か月）</span></h2>
+  <div class="legend"><span><i style="background:var(--red)"></i>90日以内</span><span><i style="background:var(--amber)"></i>180日以内</span><span><i style="background:#d8d3c7"></i>それ以降</span><span>「申入れ期限」を過ぎると、自動更新の契約は同じ条件で更新されます</span></div><div class="cal">`;
+  for (let m = 0; m < 12; m++){
+    const md = addMonths(new Date(TODAY.getFullYear(), TODAY.getMonth(), 1), m);
+    const list = ev.filter(e => e.d.getFullYear() === md.getFullYear() && e.d.getMonth() === md.getMonth());
+    const amt = list.filter(e => e.kind === "満了・更新").reduce((a, e) => a + e.c.amount, 0);
+    html += `<div class="month"><h4>${md.getFullYear()}年${md.getMonth() + 1}月 <small>${list.length}件${amt ? "／更新額 " + yen(amt) : ""}</small></h4>
+      ${list.length ? list.map(e => { const dd = days(e.d); return `<div class="ev ${dd <= 90 ? "near" : dd <= 180 ? "mid" : ""}" onclick="location.hash='#sys/${e.c.sys.id}'">
+        <span class="d">${e.d.getMonth() + 1}/${e.d.getDate()}</span><b>${e.kind}</b> ${e.c.sys.id} ${esc(e.c.sys.name)}
+        <div class="t">${e.c.type}・${e.c.vendor}・年${yen(e.c.amount)}${e.c.auto ? "・自動更新" : ""}</div></div>`; }).join("") : `<div class="note">予定なし</div>`}
+    </div>`;
+  }
+  app.innerHTML = html + `</div>`;
+}
+
+function viewGov(){
+  const incs = ALLC.flatMap(c => c.incs.map(x => ({ ...x, c }))).sort((a, b) => b.date - a.date);
+  const unclear = ALLC.filter(c => c.unclear);
+  const post = incs.filter(x => x.status.startsWith("事後"));
+  const autoNear = ALLC.filter(c => c.auto && days(c.notice) >= 0 && days(c.notice) <= 90);
+  const mx = VLIST[0][1];
+  app.innerHTML = `<h2>増額・ガバナンス</h2>
+  <div class="grid2">
+    <div class="card"><h3>取引先への集中度（年額）</h3>
+      ${VLIST.map(([v, a]) => `<div style="display:flex;align-items:center;gap:10px;margin:6px 0;font-size:13px">
+        <div style="flex:0 0 130px">${v}</div>
+        <div style="flex:1;background:#f1eee7;border-radius:4px;height:18px"><div style="width:${a / mx * 100}%;height:100%;border-radius:4px;background:${a / SUM.opex > 0.15 ? "var(--gold)" : "#9fb3cc"}"></div></div>
+        <div style="flex:0 0 120px;text-align:right;font-feature-settings:'tnum'">${yen(a)} <span class="note">${Math.round(a / SUM.opex * 100)}%</span></div></div>`).join("")}
+      <p class="note">金色＝年額の15%超を占める取引先。1社依存が強いと、増額要請の妥当性を比べる相手がいません。</p>
+    </div>
+    <div class="card"><h3>指摘（AI と台帳の突き合わせから）</h3>
+      <div class="issue"><div class="ic"><span class="badge b-red">重複</span></div><div><div class="tt">同じ作業に二重で払っている可能性</div><div class="ds">${link(SYS[0])} と ${link(SYS[3])} の運用契約に、どちらも「店舗ヘルプデスク」が含まれています。窓口が同じ取引先なので、どちらか一方に寄せられないか確認が必要です。</div></div></div>
+      <div class="issue"><div class="ic"><span class="badge b-amber">範囲</span></div><div><div class="tt">「軽微な改修」の定義がない契約 ${unclear.length}件</div><div class="ds">範囲があいまいなため、追加作業が増額要請の根拠になりやすくなっています。例: ${unclear.slice(0, 3).map(c => c.sys.id + " " + c.sys.name).join("、")}。</div></div></div>
+      <div class="issue"><div class="ic"><span class="badge b-red">手続き</span></div><div><div class="tt">契約を変えずに請求だけ上がった増額 ${post.length}件</div><div class="ds">口頭の依頼の積み上げなどで、契約書を変えないまま請求額が上がり、後から承認しています。</div></div></div>
+      <div class="issue"><div class="ic"><span class="badge b-red">書類</span></div><div><div class="tt">契約書が見つからない契約</div><div class="ds">${link(NOFILE.sys)} の${NOFILE.type}契約（${NOFILE.vendor}）は、請求書は毎月届いていますが、保管場所に契約書がありません。</div></div></div>
+      <div class="issue"><div class="ic"><span class="badge b-amber">期限</span></div><div><div class="tt">90日以内に申入れ期限が来る自動更新 ${autoNear.length}件</div><div class="ds">見直さずに期限を過ぎると、同じ条件のまま更新されます。カレンダーで確認できます。</div></div></div>
+    </div>
+  </div>
+  <div class="card" style="padding:0"><div style="padding:14px 16px 4px"><h3>増額要請の履歴（${incs.length}件）</h3></div><div class="tblwrap"><table>
+    <thead><tr><th>日付</th><th>システム</th><th>取引先</th><th>種別</th><th class="num">増額率</th><th class="num">増額後の年額</th><th>理由</th><th>承認状況</th></tr></thead>
+    <tbody>${incs.map(x => `<tr class="click" onclick="location.hash='#sys/${x.c.sys.id}'"><td>${fmtD(x.date)}</td><td>${x.c.sys.id} ${esc(x.c.sys.name)}</td><td>${x.c.vendor}</td><td>${x.c.type}</td><td class="num up">+${Math.round(x.rate * 100)}%</td><td class="num">${yenN(x.c.amount)}</td><td>${x.reason}</td><td><span class="badge ${x.cls}">${x.status}</span></td></tr>`).join("")}</tbody>
+  </table></div></div>`;
+}
+
+/* ===== 画面の切り替え ===== */
+function route(){
+  const h = location.hash.replace(/^#/, "") || "summary";
+  const [r, arg] = h.split("/");
+  document.querySelectorAll("#nav a").forEach(a => a.classList.toggle("on", a.dataset.r === r || (r === "sys" && a.dataset.r === "list")));
+  if (r === "list") viewList(); else if (r === "sys") viewSys(arg); else if (r === "calendar") viewCalendar(); else if (r === "gov") viewGov(); else viewSummary();
+  window.scrollTo(0, 0);
+}
+window.addEventListener("hashchange", route);
+route();
+</script>
+</body>
+</html>

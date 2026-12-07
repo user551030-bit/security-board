@@ -1,0 +1,544 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>脆弱性対応ボード（イメージ）</title>
+<style>
+:root{
+  --bg:#f4f6f9; --card:#fff; --ink:#1f2a37; --sub:#5b6776; --line:#dde3ea; --brand:#1f4e79; --brand2:#2f6ea5;
+  --red:#c93c3c; --redbg:#fde9e9; --yel:#b98200; --yelbg:#fff3d1; --gry:#7d8794; --grybg:#e9edf1;
+  --grn:#2b8a57; --grnbg:#e3f4ea; --s:#b3261e; --a:#d2691e; --b:#2f6ea5; --c:#6b7785;
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Hiragino Kaku Gothic ProN","Hiragino Sans","Yu Gothic UI","Meiryo",sans-serif;background:var(--bg);color:var(--ink);font-size:14px;line-height:1.6}
+a{color:var(--brand2)}
+.banner{background:#fff7e0;border-bottom:1px solid #f0d58a;color:#7a5a00;font-size:12px;text-align:center;padding:4px 8px}
+header{background:var(--brand);color:#fff;padding:10px 18px;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+header h1{font-size:17px;margin:0;font-weight:700;letter-spacing:.03em}
+header .sub{font-size:12px;opacity:.8}
+nav{display:flex;gap:4px;flex-wrap:wrap;margin-left:auto}
+nav a{color:#dbe7f3;text-decoration:none;padding:6px 12px;border-radius:6px;font-size:13px}
+nav a.on,nav a:hover{background:rgba(255,255,255,.16);color:#fff}
+main{max-width:1280px;margin:0 auto;padding:16px}
+h2{font-size:16px;margin:0 0 10px}
+h3{font-size:14px;margin:0 0 8px;color:var(--brand)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px;margin-bottom:14px}
+.muted{color:var(--sub);font-size:12px}
+.row{display:flex;gap:14px;align-items:flex-start}
+.grow{flex:1;min-width:0}
+.chip{display:inline-block;padding:1px 8px;border-radius:999px;font-size:11px;font-weight:700;white-space:nowrap;border:1px solid transparent}
+.c-red{background:var(--redbg);color:var(--red);border-color:#f3c2c2}
+.c-yel{background:var(--yelbg);color:var(--yel);border-color:#f0dc9c}
+.c-gry{background:var(--grybg);color:var(--gry);border-color:#d5dbe2}
+.c-wht{background:#fff;color:var(--sub);border-color:var(--line)}
+.c-grn{background:var(--grnbg);color:var(--grn);border-color:#bfe3cd}
+.c-blue{background:#e6f0fa;color:var(--brand2);border-color:#c5dbf0}
+.u{display:inline-block;min-width:26px;text-align:center;padding:1px 7px;border-radius:5px;color:#fff;font-weight:700;font-size:12px}
+.u-S{background:var(--s)}.u-A{background:var(--a)}.u-B{background:var(--b)}.u-C{background:var(--c)}
+.btn{display:inline-block;border:1px solid var(--brand2);background:var(--brand2);color:#fff;border-radius:6px;padding:6px 14px;font-size:13px;cursor:pointer;text-decoration:none;font-family:inherit}
+.btn:hover{filter:brightness(1.08)}
+.btn.ghost{background:#fff;color:var(--brand2)}
+.btn.small{padding:3px 10px;font-size:12px}
+.btn.warn{background:var(--red);border-color:var(--red)}
+input,select,textarea{font-family:inherit;font-size:13px;border:1px solid #c9d2dc;border-radius:6px;padding:6px 8px;background:#fff;color:var(--ink)}
+textarea{width:100%;min-height:60px}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{background:#f0f3f7;color:var(--sub);font-weight:600;font-size:12px;white-space:nowrap}
+tr.click{cursor:pointer}
+tr.click:hover td{background:#f6f9fc}
+.tablewrap{overflow-x:auto}
+/* map */
+.alerts{width:340px;flex-shrink:0}
+.alert{border:1px solid var(--line);border-radius:8px;padding:10px;margin-bottom:8px;cursor:pointer;background:#fff;transition:.15s}
+.alert:hover{border-color:#9fb8d1}
+.alert.on{border-color:var(--brand2);box-shadow:0 0 0 2px #cfe0f1;background:#f7fbff}
+.alert .t{font-weight:700;font-size:13px;margin:3px 0}
+.alert .m{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.legend{display:flex;gap:10px;flex-wrap:wrap;align-items:center;font-size:12px}
+.legend span.sw{display:inline-block;width:14px;height:14px;border-radius:3px;vertical-align:-2px;margin-right:4px;border:1px solid #ccd}
+.counts{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:10px 0}
+.count{border-radius:8px;padding:8px 10px}
+.count b{font-size:22px;display:block;line-height:1.2}
+.cat{margin-top:12px}
+.cat h4{margin:0 0 6px;font-size:12px;color:var(--sub);font-weight:700}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(122px,1fr));gap:6px}
+.tile{border:1px solid var(--line);border-radius:7px;padding:6px 8px;cursor:pointer;min-height:54px;background:#fff;font-size:12px;line-height:1.35;transition:.15s}
+.tile:hover{transform:translateY(-1px);box-shadow:0 2px 6px rgba(0,0,0,.08)}
+.tile .id{font-weight:700;font-size:11px;opacity:.85}
+.t-hit{background:var(--redbg);border-color:#eba9a9;color:#8f2020}
+.t-maybe{background:var(--yelbg);border-color:#e8cf80;color:#7a5600}
+.t-unknown{background:var(--grybg);border-color:#cdd4dc;color:#56606b}
+.t-none{background:#fff;color:#6b7785}
+.t-ans{background:var(--grnbg);border-color:#a9d8bc;color:#1f6b42}
+.t-inv{background:var(--yelbg);border-color:#e8cf80;color:#7a5600}
+.t-una{background:var(--redbg);border-color:#eba9a9;color:#8f2020}
+.t-na{background:#f3f5f7;border-color:#e3e7ec;color:#a3acb6}
+/* detail */
+.kv{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 2px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.person{border:1px solid var(--line);border-radius:8px;padding:8px 10px;margin-bottom:6px;font-size:13px}
+.person .r{color:var(--sub);font-size:12px}
+.notice{background:#f3f5f8;border-left:4px solid var(--gry);padding:8px 10px;border-radius:4px;font-size:13px}
+.notice.red{background:var(--redbg);border-color:var(--red)}
+/* mail */
+.mail{border:1px solid #cfd8e2;border-radius:8px;background:#fff;overflow:hidden}
+.mail .hd{background:#f2f5f9;padding:10px 12px;font-size:12px;border-bottom:1px solid #dfe5ec}
+.mail .hd div{margin:1px 0}
+.mail .subj{font-weight:700;font-size:14px;color:var(--ink)}
+.mail .bd{padding:12px 14px;font-size:13px;white-space:pre-wrap}
+.mail .cta{display:inline-block;margin:6px 0;background:var(--brand2);color:#fff;padding:8px 18px;border-radius:6px;text-decoration:none;font-weight:700}
+.pills{display:flex;gap:6px;flex-wrap:wrap}
+.pill{border:1px solid var(--line);background:#fff;border-radius:999px;padding:4px 12px;font-size:12px;cursor:pointer}
+.pill.on{background:var(--brand2);color:#fff;border-color:var(--brand2)}
+.reasons{margin:4px 0 0;padding-left:16px;font-size:12px;color:var(--sub)}
+.steps{display:flex;gap:6px;margin-bottom:12px;flex-wrap:wrap}
+.step{background:#e9eff6;color:var(--brand);border-radius:6px;padding:4px 10px;font-size:12px;font-weight:700}
+/* form */
+.fq{border-top:1px solid var(--line);padding:12px 0}
+.fq:first-of-type{border-top:none}
+.fq .q{font-weight:700;margin-bottom:6px}
+.fq .q .n{display:inline-block;background:var(--brand);color:#fff;border-radius:50%;width:20px;height:20px;text-align:center;font-size:12px;line-height:20px;margin-right:6px}
+.opts{display:flex;gap:8px;flex-wrap:wrap}
+.opt{border:1px solid #c9d2dc;border-radius:8px;padding:8px 14px;cursor:pointer;background:#fff;font-size:13px}
+.opt input{margin-right:6px}
+.opt.on{border-color:var(--brand2);background:#eef5fc;color:var(--brand)}
+.req{color:var(--red);font-size:11px;margin-left:4px}
+/* progress */
+.bar{display:flex;height:12px;border-radius:6px;overflow:hidden;background:#eef1f4;min-width:120px}
+.bar i{display:block;height:100%}
+.over{color:var(--red);font-weight:700}
+/* modal */
+.modal{position:fixed;inset:0;background:rgba(20,30,45,.45);display:none;align-items:center;justify-content:center;z-index:50;padding:16px}
+.modal.on{display:flex}
+.modal .box{background:#fff;border-radius:10px;max-width:680px;width:100%;max-height:88vh;overflow:auto;padding:16px}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#1f2a37;color:#fff;padding:10px 18px;border-radius:8px;font-size:13px;opacity:0;transition:.25s;pointer-events:none;z-index:60}
+.toast.on{opacity:1}
+footer{text-align:center;color:var(--sub);font-size:11px;padding:20px}
+@media (max-width:860px){
+  .row{flex-direction:column}
+  .alerts{width:100%}
+  .grid2{grid-template-columns:1fr}
+  .counts{grid-template-columns:repeat(2,1fr)}
+  nav{margin-left:0}
+  header{padding:10px 12px}
+  main{padding:10px}
+}
+</style>
+</head>
+<body>
+<div class="banner">架空データによるイメージ（モック）です。実在の組織・システム・人物とは関係ありません。入力内容はこのブラウザの中だけに保存されます。</div>
+<header>
+  <div><h1>脆弱性対応ボード</h1><div class="sub">見極める → 割り振る → 追いかける</div></div>
+  <nav id="nav">
+    <a href="#map" data-r="map">① 影響マップ</a>
+    <a href="#ledger" data-r="ledger">② システム台帳</a>
+    <a href="#notify" data-r="notify">③ 通知・緊急度</a>
+    <a href="#form" data-r="form">④ 回答フォーム</a>
+    <a href="#track" data-r="track">⑤ 追いかける</a>
+  </nav>
+</header>
+<main id="app"></main>
+<footer>脆弱性対応ボード（イメージ） ・ すべて架空のデータです</footer>
+<div class="modal" id="modal"><div class="box" id="modalBox"></div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+"use strict";
+// ---------- 日付 ----------
+const TODAY = new Date(); TODAY.setHours(0,0,0,0);
+const WD = "日月火水木金土";
+function addDays(n){const d=new Date(TODAY);d.setDate(d.getDate()+n);return d;}
+function fmt(d){return (d.getMonth()+1)+"/"+d.getDate()+"（"+WD[d.getDay()]+"）";}
+function iso(d){return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");}
+function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));}
+
+// ---------- 架空データ ----------
+const CATS = ["店舗系","受発注・物流系","決済・会計系","本部・共通系"];
+const VENDORS = {"Aシステムズ":"vendor-a","Bテック":"vendor-b","Cメディア":"vendor-c","Dセキュリティ":"vendor-d","Eネットワークス":"vendor-e","Fファシリティ":"vendor-f","Gソリューションズ":"vendor-g","Hデータ":"vendor-h","Iアナリティクス":"vendor-i","Jロジ":"vendor-j","Kシステム":"vendor-k","Lエンジニアリング":"vendor-l","Mペイ":"vendor-m","Nカード":"vendor-n","Oビジネス":"vendor-o","Pクラウド":"vendor-p","Qマーケティング":"vendor-q","Rヒューマン":"vendor-r","Sインテグレート":"vendor-s","Tクラウド":"vendor-t","Uドキュメント":"vendor-u"};
+// [番号, 名前, 分類, 自社担当, ベンダー, 部品表, ネット公開, 決済・個人情報, 部品表, 名前だけ分かっている製品]
+const RAW = [
+ [1,"POS（レジ）",0,"店舗システム部","Aシステムズ","full",0,1,"srv:店舗端末 TX-9;os:Windows 10 IoT 21H2;mw:POSアプリ基盤 5.2;lib:OpenSSL 3.0.13;lib:jQuery 3.4.1",""],
+ [2,"店舗端末管理",0,"店舗システム部","Aシステムズ","full",1,0,"srv:クラウド仮想サーバー m5;os:Windows Server 2019;mw:Apache Tomcat 9.0.80;lib:Spring Framework 5.3.30;lib:Apache Log4j 2.17.1",""],
+ [3,"ストアコンピュータ",0,"店舗システム部","Aシステムズ","partial",0,1,"os:Windows 10 IoT 21H2;mw:SQLデータベース 2019","OpenSSL,jQuery"],
+ [4,"店内決済端末連携",0,"店舗システム部","Bテック","full",0,1,"srv:決済端末 PT-3;os:Linux 組込み 5.10;lib:OpenSSL 3.1.4",""],
+ [5,"デジタルサイネージ",0,"店舗企画部","Cメディア","none",1,0,"",""],
+ [6,"監視カメラ管理",0,"店舗運営部","Dセキュリティ","partial",1,0,"os:Linux 4.19","PHP,OpenSSL"],
+ [7,"店舗Wi-Fi・VPN",0,"店舗システム部","Eネットワークス","full",1,0,"srv:VPN装置 FG-100;os:FortiOS 7.2.5",""],
+ [8,"冷蔵・空調監視",0,"設備部","Fファシリティ","none",1,0,"",""],
+ [9,"店舗勤怠",0,"店舗運営部","Gソリューションズ","full",1,1,"srv:クラウド仮想サーバー c6;os:Linux 8.8;mw:PHP 8.2.10;mw:nginx 1.24.0;lib:jQuery 3.7.1",""],
+ [10,"店舗マニュアル配信",0,"店舗運営部","Cメディア","partial",1,0,"os:Linux 8.6","PHP,jQuery"],
+ [11,"受発注",1,"物流システム部","Hデータ","full",0,0,"srv:オンプレ仮想基盤 7.0;os:Linux 7.9;mw:Apache Tomcat 10.1.15;lib:Spring Framework 5.3.27;lib:Apache Log4j 2.14.1",""],
+ [12,"需要予測",1,"商品本部","Iアナリティクス","full",1,0,"srv:クラウド仮想サーバー r6;os:Linux 9.2;mw:Python 3.11.6;lib:OpenSSL 3.0.11",""],
+ [13,"物流連携",1,"物流システム部","Hデータ","full",1,0,"srv:オンプレ仮想基盤 7.0;os:Windows Server 2022;mw:Apache Tomcat 9.0.75;lib:OpenSSL 3.0.9",""],
+ [14,"配送ルート管理",1,"物流部","Jロジ","none",1,0,"",""],
+ [15,"倉庫管理",1,"物流部","Jロジ","partial",0,0,"os:Windows Server 2016","Apache Tomcat"],
+ [16,"取引先EDI",1,"物流システム部","Hデータ","full",1,0,"srv:オンプレ仮想基盤 7.0;os:Linux 8.8;mw:Apache Tomcat 9.0.80;lib:Apache Log4j 2.17.2;lib:OpenSSL 3.0.13",""],
+ [17,"商品マスタ",1,"商品本部","Kシステム","full",0,0,"srv:オンプレ仮想基盤 7.0;os:Linux 8.8;mw:PHP 8.1.27;lib:jQuery 3.5.1",""],
+ [18,"価格・販促管理",1,"商品本部","Kシステム","partial",0,0,"os:Linux 8.6;mw:PHP 7.4.33","jQuery"],
+ [19,"工場・製造連携",1,"製造部","Lエンジニアリング","none",0,0,"",""],
+ [20,"決済ゲートウェイ",2,"決済システム部","Mペイ","full",1,1,"srv:クラウド仮想サーバー c7;os:Linux 9.2;mw:nginx 1.25.3;lib:OpenSSL 3.0.13;lib:Spring Framework 6.1.2",""],
+ [21,"電子マネー精算",2,"決済システム部","Mペイ","full",1,1,"srv:クラウド仮想サーバー c7;os:Linux 8.8;mw:Apache Tomcat 10.1.15;lib:Spring Framework 5.3.30",""],
+ [22,"クレジット売上連携",2,"決済システム部","Nカード","partial",1,1,"os:Windows Server 2019","OpenSSL"],
+ [23,"収納代行",2,"決済システム部","Mペイ","full",1,1,"srv:クラウド仮想サーバー c6;os:Linux 8.8;mw:PHP 8.3.4;lib:OpenSSL 3.1.4",""],
+ [24,"会計",2,"経理部","Oビジネス","full",0,1,"srv:オンプレ仮想基盤 7.0;os:Windows Server 2019;mw:会計パッケージ 12.0;lib:Apache Log4j 2.17.1",""],
+ [25,"売上集計",2,"経理部","Oビジネス","partial",0,1,"os:Windows Server 2016","Apache Log4j"],
+ [26,"加盟店精算",2,"経理部","Oビジネス","full",0,1,"srv:オンプレ仮想基盤 6.7;os:Linux 7.9;mw:Apache Tomcat 9.0.80;lib:Apache Log4j 2.15.0",""],
+ [27,"経費精算",2,"経理部","Pクラウド","none",1,1,"",""],
+ [28,"ポイント",2,"顧客戦略部","Qマーケティング","full",1,1,"srv:クラウド仮想サーバー m6;os:Linux 9.2;mw:PHP 8.2.15;lib:jQuery 3.4.1;lib:OpenSSL 3.0.13",""],
+ [29,"会員アプリ基盤",3,"デジタル部","Qマーケティング","full",1,1,"srv:クラウド仮想サーバー m7;os:Linux 9.2;mw:nginx 1.25.3;lib:Spring Framework 6.1.2;lib:OpenSSL 3.0.13",""],
+ [30,"人事・給与",3,"人事部","Rヒューマン","partial",0,1,"os:Windows Server 2019","Apache Tomcat"],
+ [31,"社内ポータル",3,"情報システム部","Sインテグレート","full",0,0,"srv:オンプレ仮想基盤 7.0;os:Windows Server 2022;mw:PHP 8.1.27;lib:jQuery 1.12.4",""],
+ [32,"メール・グループウェア",3,"情報システム部","Tクラウド","full",1,1,"srv:クラウドサービス 2026;os:Linux 9.2;mw:Webメール 4.0",""],
+ [33,"ID・認証基盤",3,"情報システム部","Sインテグレート","full",1,1,"srv:オンプレ仮想基盤 7.0;os:Windows Server 2022;mw:ディレクトリサービス 2022;lib:OpenSSL 3.1.4",""],
+ [34,"ネットワーク・VPN",3,"情報システム部","Eネットワークス","full",1,0,"srv:VPN装置 FG-600;os:FortiOS 7.4.3",""],
+ [35,"データ分析基盤",3,"デジタル部","Iアナリティクス","partial",0,1,"os:Linux 9.2","Apache Log4j,Spring Framework"],
+ [36,"文書管理",3,"総務部","Uドキュメント","none",0,0,"",""],
+ [37,"IT資産管理",3,"情報システム部","Sインテグレート","partial",0,0,"os:Windows Server 2016","PHP"]
+];
+const LAYER = {srv:"サーバー",os:"OS",mw:"ミドルウェア",lib:"ライブラリ"};
+const SEI = ["佐藤","鈴木","高橋","田中","伊藤","渡辺","山本","中村","小林","加藤","吉田","山田","佐々木","山口","松本","井上","木村","林","清水","斎藤","森","池田","橋本","石川","前田","藤田","岡田","後藤","長谷川","村上"];
+const MEI = ["一郎","健太","美咲","翔太","由美","大輔","直子","拓也","恵","誠","彩","亮","真由","悠斗","千尋"];
+const ROLE_IN = ["システム責任者","運用担当","運用担当（副）"];
+const ROLE_V = ["営業担当","運用リーダー","保守エンジニア"];
+function pad(n,w){return String(n).padStart(w||2,"0");}
+const SYSTEMS = RAW.map(r=>{
+  const [n,name,cat,dept,vendor,sbom,net,sens,spec,names] = r;
+  const id = "SYS-"+pad(n);
+  const comps = spec? spec.split(";").map(s=>{const [l,rest]=s.split(":");const i=rest.lastIndexOf(" ");return {layer:LAYER[l],name:i>0?rest.slice(0,i):rest,ver:i>0?rest.slice(i+1):"—"};}) : [];
+  const ni = 2+(n%2), nv = 2+((n+1)%2);
+  const inner=[],vend=[];
+  for(let k=0;k<ni;k++){const s=SEI[(n*3+k*7)%SEI.length],m=MEI[(n+k*4)%MEI.length];inner.push({name:s+" "+m,role:ROLE_IN[k],org:dept,tel:"03-0000-"+pad(1000+n*10+k,4),mail:"sys"+pad(n)+"-"+(k+1)+"@corp.example.com"});}
+  for(let k=0;k<nv;k++){const s=SEI[(n*5+k*11+3)%SEI.length],m=MEI[(n*2+k*5+1)%MEI.length];vend.push({name:s+" "+m,role:ROLE_V[k],org:vendor,tel:"03-0000-"+pad(5000+n*10+k,4),mail:"sys"+pad(n)+"-"+(k+1)+"@"+VENDORS[vendor]+".example.com"});}
+  return {n,id,name,cat:CATS[cat],dept,vendor,sbom,net:!!net,sens:!!sens,comps,names:names?names.split(","):[],inner,vend};
+});
+const SYS = Object.fromEntries(SYSTEMS.map(s=>[s.id,s]));
+const SBOM_LABEL = {full:"完備",partial:"一部",none:"なし"};
+
+const ALERTS = [
+ {id:"A1",cve:"CVE-2026-31337",title:"PHP に外部から任意のコードを実行される重大な脆弱性",product:"PHP",affected:["7.4","8.1","8.2","8.3"],cvss:9.8,exploited:true,pub:-3,due:-1,src:"IPA（緊急）・CISA KEV・JPCERT注意喚起",fixed:"8.1.30 / 8.2.24 / 8.3.12 以降",summary:"特定の設定の Web サーバーで、細工した通信を送るだけでプログラムを実行される。国内外で攻撃が確認されている。"},
+ {id:"A2",cve:"CVE-2026-28810",title:"VPN装置（FortiOS の SSL-VPN）に認証を回避される脆弱性",product:"FortiOS",affected:["7.0","7.2","7.4"],cvss:9.6,exploited:true,pub:-1,due:1,src:"JPCERT注意喚起・CISA KEV",fixed:"7.2.9 / 7.4.5 以降",summary:"ログインせずに装置を操作される恐れ。社内ネットワークへの入口になるため影響が大きい。"},
+ {id:"A3",cve:"CVE-2026-30115",title:"Windows Server のリモートデスクトップに権限を奪われる脆弱性",product:"Windows Server",affected:["2016","2019"],cvss:8.8,exploited:true,pub:-2,due:0,src:"Microsoft 月例更新・CISA KEV",fixed:"今月の月例更新プログラム",summary:"社内の別端末から乗っ取られる恐れ。悪用の報告あり。"},
+ {id:"A4",cve:"CVE-2026-22041",title:"OpenSSL に通信を止められる（サービス妨害）脆弱性",product:"OpenSSL",affected:["3.0","3.1"],cvss:7.5,exploited:false,pub:-6,due:-3,src:"JVN・OpenSSL公式",fixed:"3.0.15 / 3.1.7 以降",summary:"細工した証明書で処理が止まる。情報が漏れる種類ではない。"},
+ {id:"A5",cve:"CVE-2026-26502",title:"Apache Tomcat にファイルを読み取られる脆弱性",product:"Apache Tomcat",affected:["9.0","10.1"],cvss:8.1,exploited:false,pub:-4,due:-2,src:"JVN・Apache公式",fixed:"9.0.95 / 10.1.30 以降",summary:"特定の設定で、公開していないファイルを外部から読まれる恐れ。"},
+ {id:"A6",cve:"CVE-2026-19920",title:"Apache Log4j 2 の古い版に任意のコードを実行される脆弱性",product:"Apache Log4j",affected:["2.14","2.15","2.16"],cvss:10.0,exploited:true,pub:-8,due:-6,src:"IPA（緊急）・CISA KEV",fixed:"2.17.1 以降",summary:"ログに特定の文字列が書かれるだけでプログラムを実行される。古い版を使い続けているシステムが狙われている。"},
+ {id:"A7",cve:"CVE-2026-17733",title:"jQuery の古い版に画面を書き換えられる（XSS）脆弱性",product:"jQuery",affected:["1.","2.","3.4"],cvss:6.1,exploited:false,pub:-10,due:-6,src:"JVN",fixed:"3.5.0 以降",summary:"利用者の画面に不正な表示を差し込まれる恐れ。単独での被害は限定的。"},
+ {id:"A8",cve:"CVE-2026-33207",title:"Spring Framework 5.3 系に任意のコードを実行される脆弱性",product:"Spring Framework",affected:["5.3"],cvss:8.1,exploited:false,pub:0,due:2,src:"JVN・提供元公式（本日公表）",fixed:"6.1 系への移行（5.3 系は修正の提供なし）",summary:"特定の使い方をしている Web アプリで、外部からプログラムを実行される恐れ。5.3 系は修正版が出ない。"}
+];
+const AL = Object.fromEntries(ALERTS.map(a=>[a.id,a]));
+
+// ---------- 判定 ----------
+function match(a,s){
+  const hits=[],safe=[];
+  for(const c of s.comps){ if(c.name.indexOf(a.product)===0){ (a.affected.some(p=>c.ver.indexOf(p)===0)?hits:safe).push(c); } }
+  if(hits.length) return {st:"hit",why:"部品表に "+hits.map(c=>c.name+" "+c.ver).join("、")+"（該当する版）",comp:hits[0]};
+  if(safe.length) return {st:"none",why:"部品表に "+safe.map(c=>c.name+" "+c.ver).join("、")+"（修正済みの版）"};
+  if(s.names.indexOf(a.product)>=0) return {st:"maybe",why:"台帳に製品名「"+a.product+"」の記載あり（版が不明）"};
+  if(s.sbom==="none") return {st:"unknown",why:"部品表が未登録のため判定できない"};
+  return {st:"none",why:"部品表に該当製品なし"};
+}
+const ST = {hit:{l:"該当",c:"c-red",t:"t-hit"},maybe:{l:"可能性あり",c:"c-yel",t:"t-maybe"},unknown:{l:"情報不足",c:"c-gry",t:"t-unknown"},none:{l:"非該当",c:"c-wht",t:"t-none"}};
+const isTarget = st => st!=="none";
+const MATCH = {};
+for(const a of ALERTS){MATCH[a.id]={};for(const s of SYSTEMS)MATCH[a.id][s.id]=match(a,s);}
+
+// ---------- 状態（回答・確定） ----------
+const KEY="vulnMock.v1";
+function rnd(str){let h=2166136261;for(const ch of str){h^=ch.charCodeAt(0);h=Math.imul(h,16777619);}return ((h>>>0)%1000)/1000;}
+const MITI = ["WAF で該当の通信を遮断済み","該当機能を無効化済み","外部からの接続元を制限済み","監視を強化（不審な通信の検知）"];
+const NOTES = ["次回の定期更新で適用予定です。","検証環境で動作確認を進めています。","ベンダー側で全拠点分を確認済み。","念のため本番の設定値も確認しました。",""];
+function seed(){
+  const st={responses:{},confirms:{},reminders:{}};
+  for(const a of ALERTS){
+    const age=-a.pub; const pAns=Math.min(.92,age*.17), pInv=Math.min(.2,age*.06+.05);
+    for(const s of SYSTEMS){
+      const m=MATCH[a.id][s.id]; if(!isTarget(m.st)) continue;
+      const k=a.id+"|"+s.id, r=rnd(k);
+      if(r<pAns){
+        const r2=rnd(k+"x");
+        let used = m.st==="hit"?"使っている":(r2<.45?"使っている":"使っていない");
+        const ver = used==="使っている" ? (m.comp?m.comp.ver:(a.affected[0].replace(/\.$/,"")+(a.product==="Windows Server"?"":".x"))) : "";
+        const miti = used==="使っている" && r2>.55 ? "ある" : "ない";
+        st.responses[k]={status:"回答済み",used,ver,exposure:used==="使っていない"?"社内だけ":(s.net?"インターネットから触れる":"社内だけ"),miti,mitiText:miti==="ある"?MITI[Math.floor(r2*10)%MITI.length]:"",fix:used==="使っている"?(r2<.3?"未定":iso(addDays(2+Math.floor(r2*20)))):"",note:used==="使っている"?NOTES[Math.floor(r2*100)%NOTES.length]:"該当製品は使用していません。",who:s.vend[0].name+"（"+s.vendor+"）",at:iso(addDays(a.pub+1+Math.floor(r2*2)>0?0:a.pub+1+Math.floor(r2*2)))};
+        if(age>=6 && used!=="使っていない"){const c=candidate(a,s,st.responses[k]);st.confirms[k]={level:c.level,at:st.responses[k].at};}
+      } else if(r<pAns+pInv){
+        st.responses[k]={status:"調査中",used:"調査中",ver:"",exposure:"不明",miti:"ない",mitiText:"",fix:"未定",note:"ベンダーに構成を確認中です。",who:s.inner[1].name+"（"+s.dept+"）",at:iso(addDays(Math.min(0,a.pub+1)))};
+      }
+    }
+  }
+  return st;
+}
+let STATE;
+try{STATE=JSON.parse(localStorage.getItem(KEY));}catch(e){STATE=null;}
+if(!STATE||!STATE.responses) {STATE=seed();save();}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(STATE));}catch(e){}}
+function resp(aid,sid){return STATE.responses[aid+"|"+sid];}
+function rstatus(aid,sid){const m=MATCH[aid][sid];if(!isTarget(m.st))return "対象外";const r=resp(aid,sid);return r?r.status:"未回答";}
+
+// ---------- 緊急度の候補 ----------
+const LV = {S:"即時（夜間でも対応）",A:"数日以内に対応",B:"次の定期更新で対応",C:"対応不要"};
+function candidate(a,s,r){
+  const why=[]; const m=MATCH[a.id][s.id];
+  if(r && r.used==="使っていない") return {level:"C",why:["担当から「使っていない」と回答"]};
+  let p=0;
+  if(a.exploited){p+=3;why.push("すでに攻撃に悪用されている");}
+  if(a.cvss>=9){p+=1;why.push("危険度 "+a.cvss.toFixed(1)+"（非常に高い）");}
+  const exp = r&&r.exposure&&r.exposure!=="不明" ? r.exposure : (s.net?"インターネットから触れる":"社内だけ");
+  const inet = exp.indexOf("インターネット")>=0;
+  if(inet){p+=2;why.push("インターネットから触れる"+(r&&r.exposure&&r.exposure!=="不明"?"（回答）":"（台帳）"));} else why.push("社内からのみ触れる");
+  if(s.sens){p+=1;why.push("決済・個人情報を扱う");}
+  if(r && r.used==="使っている"){p+=1;why.push("使っていると回答（版 "+(r.ver||"不明")+"）");}
+  else if(m.st==="hit"){p+=1;why.push("部品表で該当する版を確認");}
+  else why.push("使っているかは未確認");
+  const mit = r && r.miti==="ある";
+  if(mit){p-=2;why.push("一時的な対策あり："+r.mitiText);}
+  let level = (a.exploited && inet && !mit && p>=6) ? "S" : p>=4 ? "A" : p>=1 ? "B" : "C";
+  return {level,why};
+}
+
+// ---------- 共通UI ----------
+const app=document.getElementById("app");
+function toast(msg){const t=document.getElementById("toast");t.textContent=msg;t.classList.add("on");clearTimeout(toast._t);toast._t=setTimeout(()=>t.classList.remove("on"),2600);}
+function modal(html){document.getElementById("modalBox").innerHTML=html+'<div style="text-align:right;margin-top:12px"><button class="btn ghost" onclick="closeModal()">閉じる</button></div>';document.getElementById("modal").classList.add("on");}
+function closeModal(){document.getElementById("modal").classList.remove("on");}
+document.getElementById("modal").addEventListener("click",e=>{if(e.target.id==="modal")closeModal();});
+function stChip(st){return '<span class="chip '+ST[st].c+'">'+ST[st].l+'</span>';}
+const RS = {"未回答":"c-red","調査中":"c-yel","回答済み":"c-grn","対象外":"c-gry"};
+function rsChip(x){return '<span class="chip '+RS[x]+'">'+x+'</span>';}
+function uChip(l){return '<span class="u u-'+l+'" title="'+LV[l]+'">'+l+'</span>';}
+function alertBadges(a){
+  return (a.exploited?'<span class="chip c-red">悪用確認済み</span>':'')+'<span class="chip '+(a.cvss>=9?"c-red":a.cvss>=7?"c-yel":"c-wht")+'">危険度 '+a.cvss.toFixed(1)+'</span><span class="muted">'+fmt(addDays(a.pub))+' 公表</span>';
+}
+function sysLink(s){return '<a href="#system/'+s.id+'">'+s.id+' '+esc(s.name)+'</a>';}
+let SEL = {alert:"A1"};
+
+// ---------- ① 影響マップ ----------
+function renderMap(){
+  const a=AL[SEL.alert]; const M=MATCH[a.id];
+  const cnt={hit:0,maybe:0,unknown:0,none:0}; for(const s of SYSTEMS)cnt[M[s.id].st]++;
+  let h='<div class="steps"><span class="step">見極める</span><span class="muted">脆弱性を選ぶと、37システムのどこに関係するかが色で分かります。</span></div><div class="row"><div class="alerts">';
+  h+='<h3>集めた脆弱性情報（'+ALERTS.length+'件）</h3>';
+  for(const x of ALERTS){
+    const hit=SYSTEMS.filter(s=>MATCH[x.id][s.id].st==="hit").length, tg=SYSTEMS.filter(s=>isTarget(MATCH[x.id][s.id].st)).length;
+    h+='<div class="alert'+(x.id===a.id?" on":"")+'" onclick="SEL.alert=\''+x.id+'\';renderMap()"><div class="m"><span class="muted">'+x.cve+'</span></div><div class="t">'+esc(x.title)+'</div><div class="m">'+alertBadges(x)+'</div><div class="m" style="margin-top:4px"><span class="chip c-red">該当 '+hit+'</span><span class="chip c-blue">要確認 '+tg+'</span></div></div>';
+  }
+  h+='</div><div class="grow"><div class="card"><div class="muted">'+a.cve+'　出典：'+esc(a.src)+'</div><h2 style="margin:2px 0 4px">'+esc(a.title)+'</h2><div class="kv">'+alertBadges(a)+'</div><p style="margin:6px 0">'+esc(a.summary)+'<br><span class="muted">対象：'+esc(a.product)+' '+a.affected.map(v=>v.replace(/\.$/,"")+(v.endsWith(".")?" 系":" 系")).join("・")+'　修正版：'+esc(a.fixed)+'</span></p>';
+  h+='<div class="counts"><div class="count c-red"><b>'+cnt.hit+'</b>該当（部品表で一致）</div><div class="count c-yel"><b>'+cnt.maybe+'</b>可能性あり（製品名のみ）</div><div class="count c-gry"><b>'+cnt.unknown+'</b>情報不足（部品表なし）</div><div class="count c-wht" style="border:1px solid var(--line)"><b>'+cnt.none+'</b>非該当</div></div>';
+  h+='<div class="legend"><span><span class="sw" style="background:var(--redbg)"></span>該当</span><span><span class="sw" style="background:var(--yelbg)"></span>可能性あり</span><span><span class="sw" style="background:var(--grybg)"></span>情報不足</span><span><span class="sw" style="background:#fff"></span>非該当</span><span class="muted">タイルを押すとシステムの詳細へ</span><span style="margin-left:auto"><a class="btn small" href="#notify/'+a.id+'">要確認 '+(cnt.hit+cnt.maybe+cnt.unknown)+' システムへ通知する →</a></span></div>';
+  for(const c of CATS){
+    h+='<div class="cat"><h4>'+c+'</h4><div class="tiles">';
+    for(const s of SYSTEMS.filter(s=>s.cat===c)){const m=M[s.id];h+='<div class="tile '+ST[m.st].t+'" title="'+esc(ST[m.st].l+"："+m.why)+'" onclick="location.hash=\'system/'+s.id+'\'"><div class="id">'+s.id+'</div>'+esc(s.name)+'</div>';}
+    h+='</div></div>';
+  }
+  h+='</div>';
+  const list=SYSTEMS.filter(s=>isTarget(M[s.id].st)).sort((x,y)=>["hit","maybe","unknown"].indexOf(M[x.id].st)-["hit","maybe","unknown"].indexOf(M[y.id].st));
+  h+='<div class="card"><h3>判定の根拠</h3><div class="tablewrap"><table><tr><th>システム</th><th>判定</th><th>根拠</th><th>ベンダー</th></tr>';
+  for(const s of list){const m=M[s.id];h+='<tr class="click" onclick="location.hash=\'system/'+s.id+'\'"><td>'+s.id+' '+esc(s.name)+'</td><td>'+stChip(m.st)+'</td><td>'+esc(m.why)+'</td><td>'+esc(s.vendor)+'</td></tr>';}
+  h+='</table></div></div></div></div>';
+  app.innerHTML=h;
+}
+
+// ---------- ② 台帳 ----------
+let LF={q:"",cat:"",sbom:""};
+function activeAlerts(s){return ALERTS.filter(a=>["hit","maybe"].indexOf(MATCH[a.id][s.id].st)>=0);}
+function renderLedger(){
+  let h='<div class="steps"><span class="step">システム台帳</span><span class="muted">37システムの一覧。部品表がどこまで揃っているかも一緒に見えます。</span></div><div class="card"><div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px"><input id="lq" placeholder="システム名・部署・ベンダーで検索" style="flex:1;min-width:180px" value="'+esc(LF.q)+'"><select id="lc"><option value="">すべての分類</option>'+CATS.map(c=>'<option'+(LF.cat===c?" selected":"")+'>'+c+'</option>').join("")+'</select><select id="ls"><option value="">部品表：すべて</option>'+Object.entries(SBOM_LABEL).map(([k,v])=>'<option value="'+k+'"'+(LF.sbom===k?" selected":"")+'>部品表：'+v+'</option>').join("")+'</select></div>';
+  const full=SYSTEMS.filter(s=>s.sbom==="full").length,part=SYSTEMS.filter(s=>s.sbom==="partial").length,none=SYSTEMS.filter(s=>s.sbom==="none").length;
+  h+='<div class="kv" style="margin-bottom:10px"><span class="muted">部品表の整備状況：</span><span class="chip c-grn">完備 '+full+'</span><span class="chip c-yel">一部 '+part+'</span><span class="chip c-gry">なし '+none+'</span><div class="bar" style="flex:1;max-width:280px;align-self:center"><i style="width:'+full/37*100+'%;background:var(--grn)"></i><i style="width:'+part/37*100+'%;background:#e3b341"></i><i style="width:'+none/37*100+'%;background:#b7c0ca"></i></div></div>';
+  h+='<div class="tablewrap"><table id="lt"></table></div></div>';
+  app.innerHTML=h;
+  const draw=()=>{
+    const q=LF.q.trim();
+    const rows=SYSTEMS.filter(s=>(!LF.cat||s.cat===LF.cat)&&(!LF.sbom||s.sbom===LF.sbom)&&(!q||(s.id+s.name+s.dept+s.vendor).indexOf(q)>=0));
+    let t='<tr><th>番号</th><th>システム名</th><th>分類</th><th>自社担当</th><th>ベンダー</th><th>部品表</th><th>外部公開</th><th>該当中の脆弱性</th></tr>';
+    for(const s of rows){const n=activeAlerts(s).length;t+='<tr class="click" onclick="location.hash=\'system/'+s.id+'\'"><td><b>'+s.id+'</b></td><td>'+esc(s.name)+(s.sens?' <span class="chip c-blue">決済・個人情報</span>':'')+'</td><td>'+s.cat+'</td><td>'+esc(s.dept)+'</td><td>'+esc(s.vendor)+'</td><td><span class="chip '+({full:"c-grn",partial:"c-yel",none:"c-gry"})[s.sbom]+'">'+SBOM_LABEL[s.sbom]+'</span></td><td>'+(s.net?"あり":"—")+'</td><td>'+(n?'<span class="chip c-red">'+n+' 件</span>':(s.sbom==="none"?'<span class="chip c-gry">判定不可</span>':'<span class="muted">0</span>'))+'</td></tr>';}
+    if(!rows.length)t+='<tr><td colspan="8" class="muted">該当するシステムがありません</td></tr>';
+    document.getElementById("lt").innerHTML=t;
+  };
+  draw();
+  document.getElementById("lq").oninput=e=>{LF.q=e.target.value;draw();};
+  document.getElementById("lc").onchange=e=>{LF.cat=e.target.value;draw();};
+  document.getElementById("ls").onchange=e=>{LF.sbom=e.target.value;draw();};
+}
+
+// ---------- システム詳細 ----------
+const HIST = [["OpenSSH の脆弱性","B","次の定期更新で適用済み"],["Microsoft 月例更新","B","定期更新で適用済み"],["Apache HTTP Server の脆弱性","C","使用していないため対応不要"],["ブラウザの緊急更新","A","3日以内に適用済み"],["Java 実行環境の脆弱性","A","5日で適用済み"],["VPN 装置の脆弱性","S","夜間に緊急適用済み"]];
+function renderSystem(id){
+  const s=SYS[id]; if(!s){app.innerHTML='<div class="card">システムが見つかりません。</div>';return;}
+  let h='<div style="margin-bottom:8px"><a href="#ledger">← システム台帳へ</a></div><div class="card"><div class="muted">'+s.cat+'</div><h2 style="margin:2px 0">'+s.id+'　'+esc(s.name)+'</h2><div class="kv"><span class="chip c-blue">自社担当：'+esc(s.dept)+'</span><span class="chip c-blue">ベンダー：'+esc(s.vendor)+'</span><span class="chip '+({full:"c-grn",partial:"c-yel",none:"c-gry"})[s.sbom]+'">部品表：'+SBOM_LABEL[s.sbom]+'</span>'+(s.net?'<span class="chip c-yel">インターネットに公開</span>':'<span class="chip c-wht">社内のみ</span>')+(s.sens?'<span class="chip c-red">決済・個人情報を扱う</span>':'')+'</div></div>';
+  // 今の該当
+  const cur=ALERTS.filter(a=>isTarget(MATCH[a.id][s.id].st));
+  h+='<div class="card"><h3>今、確認が必要な脆弱性（'+cur.length+'件）</h3>';
+  if(!cur.length)h+='<div class="muted">ありません。</div>';
+  else{h+='<div class="tablewrap"><table><tr><th>脆弱性</th><th>判定</th><th>回答状況</th><th>緊急度</th><th></th></tr>';
+    for(const a of cur){const m=MATCH[a.id][s.id],rs=rstatus(a.id,s.id),cf=STATE.confirms[a.id+"|"+s.id],c=candidate(a,s,resp(a.id,s.id));
+      h+='<tr><td><div class="muted">'+a.cve+'</div>'+esc(a.title)+'</td><td>'+stChip(m.st)+'<div class="muted">'+esc(m.why)+'</div></td><td>'+rsChip(rs)+'</td><td>'+(cf?uChip(cf.level)+' <span class="muted">確定</span>':uChip(c.level)+' <span class="muted">候補</span>')+'</td><td><a class="btn small ghost" href="#form/'+a.id+'/'+s.id+'">回答画面</a></td></tr>';}
+    h+='</table></div>';}
+  h+='</div>';
+  // 部品表
+  h+='<div class="grid2"><div class="card"><h3>構成（部品表）</h3>';
+  if(s.sbom==="none") h+='<div class="notice">部品表が未登録です。脆弱性が出るたびに判定できず、毎回「情報不足」として確認の依頼が届きます。<br><b>部品表を登録すると、自動で判定できるようになります。</b></div>';
+  else{
+    if(s.sbom==="partial")h+='<div class="notice" style="margin-bottom:8px">部品表は一部のみです。製品名だけ分かっているもの：'+esc(s.names.join("、"))+'（版は不明）</div>';
+    h+='<table><tr><th>層</th><th>部品</th><th>版</th><th>状態</th></tr>';
+    for(const c of s.comps){const hits=ALERTS.filter(a=>c.name.indexOf(a.product)===0&&a.affected.some(p=>c.ver.indexOf(p)===0));
+      h+='<tr><td class="muted">'+c.layer+'</td><td>'+esc(c.name)+'</td><td>'+esc(c.ver)+'</td><td>'+(hits.length?hits.map(a=>'<span class="chip c-red" title="'+esc(a.title)+'">'+a.cve+'</span>').join(" "):'<span class="chip c-grn">問題なし</span>')+'</td></tr>';}
+    h+='</table><div class="muted" style="margin-top:6px">最終更新：'+fmt(addDays(-20-s.n))+'　登録者：'+esc(s.vend[0].name)+'（'+esc(s.vendor)+'）</div>';
+  }
+  h+='</div><div class="card"><h3>連絡先（脆弱性の通知はこの全員に届きます）</h3><div class="muted" style="margin-bottom:4px">自社</div>';
+  for(const p of s.inner)h+='<div class="person"><b>'+esc(p.name)+'</b>　<span class="r">'+esc(p.org)+'・'+p.role+'</span><div class="r">☎ '+p.tel+'　✉ '+p.mail+'</div></div>';
+  h+='<div class="muted" style="margin:8px 0 4px">ベンダー</div>';
+  for(const p of s.vend)h+='<div class="person"><b>'+esc(p.name)+'</b>　<span class="r">'+esc(p.org)+'・'+p.role+'</span><div class="r">☎ '+p.tel+'　✉ '+p.mail+'</div></div>';
+  h+='</div></div>';
+  // 履歴
+  h+='<div class="card"><h3>過去の対応履歴</h3><table><tr><th>時期</th><th>脆弱性</th><th>緊急度</th><th>結果</th></tr>';
+  for(let k=0;k<3;k++){const x=HIST[(s.n+k*2)%HIST.length];const d=addDays(-30*(k+1)-s.n);h+='<tr><td>'+d.getFullYear()+'/'+(d.getMonth()+1)+'</td><td>'+x[0]+'</td><td>'+uChip(x[1])+'</td><td>'+x[2]+'</td></tr>';}
+  h+='</table></div>';
+  app.innerHTML=h;
+}
+
+// ---------- ③ 通知・緊急度 ----------
+let NSEL={sys:null};
+function mailCheck(a,s){
+  const m=MATCH[a.id][s.id];
+  const reason = m.st==="hit"?"台帳の部品表で、"+(m.comp.name+" "+m.comp.ver)+" の使用が見つかりました（該当する版です）。":m.st==="maybe"?"台帳に「"+a.product+"」の記載がありますが、版が分からないため判定できません。":"このシステムは部品表が未登録のため、該当するかを判定できません。";
+  return '<div class="mail"><div class="hd"><div class="subj">【要確認】'+esc(a.title)+'｜'+s.id+' '+esc(s.name)+'｜回答期限 '+fmt(addDays(a.due))+' 17:00</div><div>差出人：セキュリティ対応チーム（security@corp.example.com）</div><div>宛先：'+[...s.inner,...s.vend].map(p=>esc(p.name)+"（"+esc(p.org)+"）").join("、")+'</div></div><div class="bd">'+s.id+' '+esc(s.name)+' をご担当の皆さま\n\n新しい脆弱性が公表されました。\n<b>あなたの担当システムは確認が必要です。</b>\n\n■ 脆弱性：'+esc(a.title)+'（'+a.cve+'）\n■ 危険度：'+a.cvss.toFixed(1)+(a.exploited?'（すでに攻撃に悪用されています）':'')+'\n■ 確認が必要な理由：'+esc(reason)+'\n\n下のボタンから、6つの項目にご回答ください（3分ほどで終わります）。\n<a class="cta" href="#form/'+a.id+'/'+s.id+'">回答ページを開く</a>\n回答期限：'+fmt(addDays(a.due))+' 17:00　※期限を過ぎると催促のメールが届きます。</div></div>';
+}
+function mailInfo(a,s){
+  const m=MATCH[a.id][s.id];
+  return '<div class="mail"><div class="hd"><div class="subj">【周知】'+esc(a.title)+'｜対応は不要です</div><div>差出人：セキュリティ対応チーム（security@corp.example.com）</div><div>宛先：'+s.id+' '+esc(s.name)+' の担当者 '+(s.inner.length+s.vend.length)+'名 ほか</div></div><div class="bd">関係者の皆さま\n\n新しい脆弱性が公表されました。<b>台帳上、'+s.id+' '+esc(s.name)+' は該当しない見込みのため、対応は不要です。</b>\n\n■ 脆弱性：'+esc(a.title)+'（'+a.cve+'）\n■ 判定の根拠：'+esc(m.why)+'\n\n構成を変えた予定がある場合など、気になる点があればセキュリティ対応チームまでご連絡ください。</div></div>';
+}
+function mailLevel(a,s,l){
+  const body={S:"<b>本日 23:00 からの緊急対応をお願いします。</b>\n夜間作業の手配が必要です。作業の開始・終了をこのメールへの返信、または回答ページでお知らせください。",A:"<b>"+fmt(addDays(3))+" までに修正の適用をお願いします。</b>\n日程が難しい場合は、明日中に代わりの案（一時的な対策など）をご連絡ください。",B:"<b>次の定期更新（"+fmt(addDays(14))+" の週）で適用をお願いします。</b>\n緊急の作業は不要です。",C:"<b>対応は不要です。</b>\nご回答の内容を記録として残します。ご協力ありがとうございました。"}[l];
+  return '<div class="mail"><div class="hd"><div class="subj">【'+l+' '+LV[l].replace("に対応","").replace("で対応","")+'】'+esc(a.title)+'｜'+s.id+' '+esc(s.name)+'</div><div>差出人：セキュリティ対応チーム（security@corp.example.com）</div><div>宛先：'+[...s.inner,...s.vend].map(p=>esc(p.name)).join("、")+'</div></div><div class="bd">'+s.id+' '+esc(s.name)+' をご担当の皆さま\n\nご回答ありがとうございました。内容を確認し、緊急度を <b>'+l+'（'+LV[l]+'）</b> に決めました。\n\n'+body+'\n\n■ 修正版：'+esc(a.fixed)+'\n■ 進み具合は回答ページで更新できます。\n<a class="cta" href="#form/'+a.id+'/'+s.id+'">回答ページを開く</a></div></div>';
+}
+function renderNotify(aid){
+  if(aid&&AL[aid])SEL.alert=aid;
+  const a=AL[SEL.alert],M=MATCH[a.id];
+  const tg=SYSTEMS.filter(s=>isTarget(M[s.id].st)).sort((x,y)=>["hit","maybe","unknown"].indexOf(M[x.id].st)-["hit","maybe","unknown"].indexOf(M[y.id].st)), info=SYSTEMS.filter(s=>!isTarget(M[s.id].st));
+  if(!NSEL.sys||!SYS[NSEL.sys])NSEL.sys=tg.length?tg[0].id:info[0].id;
+  const people=list=>list.reduce((n,s)=>n+s.inner.length+s.vend.length,0);
+  let h='<div class="steps"><span class="step">割り振る</span><span class="muted">1段目：全員へ自動でメール（要確認／周知を分ける） → 2段目：回答を見て緊急度を確定し、2通目を送る</span></div>';
+  h+='<div class="card"><div class="pills">'+ALERTS.map(x=>'<span class="pill'+(x.id===a.id?" on":"")+'" onclick="NSEL.sys=null;location.hash=\'notify/'+x.id+'\'">'+x.cve.slice(-5)+' '+esc(x.product)+'</span>').join("")+'</div><h2 style="margin:10px 0 2px">'+esc(a.title)+'</h2><div class="kv">'+alertBadges(a)+'<span class="muted">回答期限 '+fmt(addDays(a.due))+' 17:00</span></div></div>';
+  h+='<div class="card"><h3>1段目：台帳の全員へ自動送信</h3><div class="counts" style="grid-template-columns:repeat(3,1fr)"><div class="count c-red"><b>'+tg.length+'</b>【要確認】を送るシステム</div><div class="count c-wht" style="border:1px solid var(--line)"><b>'+info.length+'</b>【周知】を送るシステム</div><div class="count c-blue"><b>'+people(SYSTEMS)+'</b>送付先の人数（自社＋ベンダー）</div></div>';
+  h+='<div class="row"><div style="width:300px;max-width:100%;flex-shrink:0"><div class="muted">システムを選ぶと、届くメールを表示します</div><div style="max-height:420px;overflow:auto;border:1px solid var(--line);border-radius:8px;margin-top:4px"><table>';
+  for(const s of [...tg,...info]){h+='<tr class="click" style="'+(s.id===NSEL.sys?"background:#eef5fc":"")+'" onclick="NSEL.sys=\''+s.id+'\';renderNotify()"><td>'+s.id+' '+esc(s.name)+'</td><td>'+(isTarget(M[s.id].st)?'<span class="chip c-red">要確認</span>':'<span class="chip c-wht">周知</span>')+'</td></tr>';}
+  const cs=SYS[NSEL.sys];
+  h+='</table></div></div><div class="grow">'+(isTarget(M[cs.id].st)?mailCheck(a,cs):mailInfo(a,cs))+'</div></div></div>';
+  // 2段目
+  h+='<div class="card"><h3>2段目：緊急度を決める（セキュリティ担当が確定）</h3><div class="muted" style="margin-bottom:8px">回答の内容と、悪用の有無・外部公開・決済や個人情報の扱いから、候補を自動で出します。最終判断はセキュリティ担当が行います。　'+["S","A","B","C"].map(l=>uChip(l)+' '+LV[l]).join("　")+'</div><div class="tablewrap"><table><tr><th>システム</th><th>回答</th><th>候補と理由</th><th>確定</th><th></th></tr>';
+  for(const s of tg){const k=a.id+"|"+s.id,r=resp(a.id,s.id),c=candidate(a,s,r),cf=STATE.confirms[k],rs=rstatus(a.id,s.id);
+    h+='<tr><td>'+sysLink(s)+'<div>'+stChip(M[s.id].st)+'</div></td><td>'+rsChip(rs)+(r&&r.status==="回答済み"?'<div class="muted">'+esc(r.used)+(r.ver?"・"+esc(r.ver):"")+'<br>'+esc(r.exposure)+(r.miti==="ある"?"<br>対策："+esc(r.mitiText):"")+'</div>':'')+'</td><td>'+uChip(c.level)+' <b>'+LV[c.level]+'</b><ul class="reasons">'+c.why.map(w=>'<li>'+esc(w)+'</li>').join("")+'</ul></td><td style="white-space:nowrap">';
+    if(cf) h+=uChip(cf.level)+' <span class="muted">確定済み</span><br><button class="btn small ghost" style="margin-top:4px" onclick="showLevelMail(\''+a.id+'\',\''+s.id+'\')">2通目を見る</button> <button class="btn small ghost" style="margin-top:4px" onclick="undoConfirm(\''+k+'\')">取り消す</button>';
+    else h+='<select id="lv-'+s.id+'">'+["S","A","B","C"].map(l=>'<option value="'+l+'"'+(l===c.level?" selected":"")+'>'+l+'：'+LV[l]+'</option>').join("")+'</select><br><button class="btn small" style="margin-top:4px" onclick="confirmLv(\''+a.id+'\',\''+s.id+'\')">確定して2通目を送る</button>'+(rs!=="回答済み"?'<div class="muted">※回答前でも確定できます</div>':'');
+    h+='</td><td></td></tr>';}
+  h+='</table></div></div>';
+  app.innerHTML=h;
+}
+function confirmLv(aid,sid){const l=document.getElementById("lv-"+sid).value||candidate(AL[aid],SYS[sid],resp(aid,sid)).level;STATE.confirms[aid+"|"+sid]={level:l,at:iso(TODAY)};save();renderNotify();showLevelMail(aid,sid);toast("緊急度 "+l+" で確定し、2通目（見本）を送りました");}
+function undoConfirm(k){delete STATE.confirms[k];save();renderNotify();}
+function showLevelMail(aid,sid){const cf=STATE.confirms[aid+"|"+sid];modal('<h3>送信した2通目（見本）</h3>'+mailLevel(AL[aid],SYS[sid],cf.level));}
+
+// ---------- ④ 回答フォーム ----------
+function renderForm(aid,sid){
+  if(!aid||!AL[aid])aid=SEL.alert;
+  const tg=SYSTEMS.filter(s=>isTarget(MATCH[aid][s.id].st));
+  if(!sid||!SYS[sid]||!isTarget(MATCH[aid][sid].st))sid=tg[0].id;
+  SEL.alert=aid;
+  const a=AL[aid],s=SYS[sid],m=MATCH[aid][sid],r=resp(aid,sid)||{};
+  let h='<div class="steps"><span class="step">回答フォーム</span><span class="muted">メールのボタンから、ベンダーや担当者が開く画面です（ここでは見本として切り替えられます）。</span></div>';
+  h+='<div class="card" style="background:#f7f9fc"><div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><span class="muted">見本の切り替え：</span><select id="fa">'+ALERTS.map(x=>'<option value="'+x.id+'"'+(x.id===aid?" selected":"")+'>'+x.cve+' '+esc(x.product)+'</option>').join("")+'</select><select id="fs">'+tg.map(x=>'<option value="'+x.id+'"'+(x.id===sid?" selected":"")+'>'+x.id+' '+esc(x.name)+'（'+rstatus(aid,x.id)+'）</option>').join("")+'</select></div></div>';
+  h+='<div class="card" style="max-width:820px;margin-left:auto;margin-right:auto"><div class="muted">'+a.cve+'</div><h2 style="margin:2px 0">'+esc(a.title)+'</h2><div class="kv">'+alertBadges(a)+'</div><div class="notice '+(m.st==="hit"?"red":"")+'" style="margin:8px 0"><b>'+s.id+' '+esc(s.name)+'</b> の確認をお願いします。<br>確認が必要な理由：'+esc(m.why)+'<br>回答期限：'+fmt(addDays(a.due))+' 17:00'+(a.due<0&&!r.status?' <span class="over">（期限を過ぎています）</span>':'')+'</div>';
+  h+='<div class="muted">回答者：<b style="color:var(--ink)">'+esc(s.vend[0].name)+'</b>（'+esc(s.vendor)+'・'+s.vend[0].role+'）　※ログイン中の人が自動で入ります</div>';
+  if(r.status)h+='<div class="notice" style="margin-top:8px">前回の回答：'+esc(r.status)+'（'+esc(r.who)+'・'+esc(r.at)+'）。内容を直して送り直せます。</div>';
+  const opt=(name,vals,cur)=>'<div class="opts">'+vals.map(v=>'<label class="opt'+(cur===v?" on":"")+'"><input type="radio" name="'+name+'" value="'+v+'"'+(cur===v?" checked":"")+'>'+v+'</label>').join("")+'</div>';
+  h+='<form id="vf" style="margin-top:6px">';
+  h+='<div class="fq"><div class="q"><span class="n">1</span>該当の製品・部品（'+esc(a.product)+'）を使っていますか<span class="req">必須</span></div>'+opt("used",["使っている","使っていない","調査中"],r.used)+'</div>';
+  h+='<div class="fq"><div class="q"><span class="n">2</span>使っている版<span class="muted">（使っている場合）</span></div><input name="ver" placeholder="例：'+esc(a.product)+' '+(m.comp?m.comp.ver:"8.1.27")+'" value="'+esc(r.ver||(m.comp?m.comp.ver:""))+'" style="width:260px;max-width:100%"><div class="muted">修正済みの版：'+esc(a.fixed)+'</div></div>';
+  h+='<div class="fq"><div class="q"><span class="n">3</span>インターネットから触れる場所にありますか<span class="req">必須</span></div>'+opt("exposure",["インターネットから触れる","社内だけ","不明"],r.exposure)+'</div>';
+  h+='<div class="fq"><div class="q"><span class="n">4</span>一時的な対策（修正版を入れるまでの守り）はありますか</div>'+opt("miti",["ある","ない"],r.miti||"ない")+'<input name="mitiText" placeholder="ある場合：例）WAF で該当の通信を遮断済み" value="'+esc(r.mitiText||"")+'" style="width:100%;margin-top:6px"></div>';
+  h+='<div class="fq"><div class="q"><span class="n">5</span>直す予定日</div><div class="opts" style="align-items:center"><input type="date" name="fix" value="'+(r.fix&&r.fix!=="未定"?r.fix:"")+'"><label class="opt'+(r.fix==="未定"?" on":"")+'"><input type="checkbox" name="fixUndecided"'+(r.fix==="未定"?" checked":"")+'>未定</label></div></div>';
+  h+='<div class="fq"><div class="q"><span class="n">6</span>補足<span class="muted">（空欄でも可）</span></div><textarea name="note" placeholder="例：検証環境で確認中。本番は夜間に作業予定。">'+esc(r.note||"")+'</textarea></div>';
+  h+='<div id="preview" class="notice" style="margin:8px 0"></div><div style="text-align:right"><button type="submit" class="btn">回答を送る</button></div></form></div>';
+  app.innerHTML=h;
+  document.getElementById("fa").onchange=e=>{location.hash="form/"+e.target.value;};
+  document.getElementById("fs").onchange=e=>{location.hash="form/"+aid+"/"+e.target.value;};
+  const f=document.getElementById("vf");
+  const read=()=>{const fd=new FormData(f);const used=fd.get("used")||"";return {status:used==="調査中"?"調査中":"回答済み",used,ver:(fd.get("ver")||"").trim(),exposure:fd.get("exposure")||"",miti:fd.get("miti")||"ない",mitiText:(fd.get("mitiText")||"").trim(),fix:fd.get("fixUndecided")?"未定":(fd.get("fix")||""),note:(fd.get("note")||"").trim(),who:s.vend[0].name+"（"+s.vendor+"）",at:iso(TODAY)};};
+  const upd=()=>{
+    f.querySelectorAll(".opt").forEach(l=>{const i=l.querySelector("input");l.classList.toggle("on",i.checked);});
+    const x=read();
+    if(!x.used){document.getElementById("preview").innerHTML='回答すると、緊急度の候補がここに表示されます。';return;}
+    const c=candidate(a,s,x);document.getElementById("preview").innerHTML='この回答だと、緊急度の候補は '+uChip(c.level)+' <b>'+LV[c.level]+'</b> です。<span class="muted">（最終判断はセキュリティ担当）</span><ul class="reasons">'+c.why.map(w=>'<li>'+esc(w)+'</li>').join("")+'</ul>';
+  };
+  f.addEventListener("change",upd);f.addEventListener("input",upd);upd();
+  f.onsubmit=e=>{e.preventDefault();const x=read();
+    if(!x.used){toast("1の「使っているか」を選んでください");return;}
+    if(!x.exposure){toast("3の「インターネットから触れるか」を選んでください");return;}
+    STATE.responses[aid+"|"+sid]=x;save();
+    const c=candidate(a,s,x);
+    modal('<h3>回答を受け付けました</h3><p>'+s.id+' '+esc(s.name)+' の回答を登録しました。セキュリティ担当の画面に、すぐ反映されます。</p><p>緊急度の候補：'+uChip(c.level)+' <b>'+LV[c.level]+'</b></p><div style="display:flex;gap:8px;flex-wrap:wrap"><a class="btn" href="#track/'+aid+'" onclick="closeModal()">追いかける画面で見る</a><a class="btn ghost" href="#notify/'+aid+'" onclick="closeModal()">緊急度を確定する</a></div>');
+  };
+}
+
+// ---------- ⑤ 追いかける ----------
+function tally(aid){const o={tg:0,"回答済み":0,"調査中":0,"未回答":0,over:0,conf:0};for(const s of SYSTEMS){const x=rstatus(aid,s.id);if(x==="対象外")continue;o.tg++;o[x]++;if(x==="未回答"&&AL[aid].due<0)o.over++;if(STATE.confirms[aid+"|"+s.id])o.conf++;}return o;}
+function renderTrack(aid){
+  if(aid&&AL[aid])SEL.alert=aid;
+  const a=AL[SEL.alert];
+  let h='<div class="steps"><span class="step">追いかける</span><span class="muted">どこが回答していないか、ひと目で分かります。期限を過ぎた未回答には催促メールを送れます。</span><span style="margin-left:auto"><button class="btn small ghost" onclick="resetDemo()">デモデータに戻す</button></span></div>';
+  h+='<div class="card"><h3>脆弱性ごとの回答状況</h3><div class="tablewrap"><table><tr><th>脆弱性</th><th>公表</th><th>回答期限</th><th>対象</th><th>進み具合</th><th>未回答</th><th>緊急度の確定</th></tr>';
+  for(const x of ALERTS){const t=tally(x.id);
+    h+='<tr class="click" style="'+(x.id===a.id?"background:#eef5fc":"")+'" onclick="location.hash=\'track/'+x.id+'\'"><td><div class="muted">'+x.cve+'</div>'+esc(x.title)+(x.exploited?' <span class="chip c-red">悪用確認済み</span>':'')+'</td><td>'+fmt(addDays(x.pub))+'</td><td>'+fmt(addDays(x.due))+(x.due<0?'<div class="over">期限切れ</div>':x.due===0?'<div class="over">本日まで</div>':'')+'</td><td>'+t.tg+'</td><td><div class="bar"><i style="width:'+t["回答済み"]/t.tg*100+'%;background:var(--grn)"></i><i style="width:'+t["調査中"]/t.tg*100+'%;background:#e3b341"></i><i style="width:'+t["未回答"]/t.tg*100+'%;background:#e48a8a"></i></div><div class="muted">回答 '+t["回答済み"]+'・調査中 '+t["調査中"]+'</div></td><td>'+(t["未回答"]?'<span class="chip c-red">'+t["未回答"]+'</span>':'<span class="chip c-grn">0</span>')+(t.over?' <span class="over">期限超過 '+t.over+'</span>':'')+'</td><td>'+t.conf+' / '+t.tg+'</td></tr>';}
+  h+='</table></div></div>';
+  const t=tally(a.id), M=MATCH[a.id];
+  const una=SYSTEMS.filter(s=>rstatus(a.id,s.id)==="未回答");
+  const rem=STATE.reminders[a.id];
+  h+='<div class="card"><div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center"><div class="grow"><div class="muted">'+a.cve+'　回答期限 '+fmt(addDays(a.due))+' 17:00'+(a.due<0?' <span class="over">（期限切れ）</span>':'')+'</div><h2 style="margin:2px 0">'+esc(a.title)+'</h2></div><div>'+(una.length?'<button class="btn warn" onclick="remind(\''+a.id+'\')">未回答 '+una.length+' システムへ催促メールを送る</button>':'<span class="chip c-grn">全システム回答済み</span>')+(rem?'<div class="muted" style="text-align:right">前回の催促：'+esc(rem.at)+'（'+rem.n+' システム）</div>':'')+'</div></div>';
+  h+='<div class="counts"><div class="count c-grn"><b>'+t["回答済み"]+'</b>回答済み</div><div class="count c-yel"><b>'+t["調査中"]+'</b>調査中</div><div class="count c-red"><b>'+t["未回答"]+'</b>未回答'+(t.over?'（期限超過 '+t.over+'）':'')+'</div><div class="count c-gry"><b>'+(37-t.tg)+'</b>対象外（周知のみ）</div></div>';
+  for(const c of CATS){h+='<div class="cat"><h4>'+c+'</h4><div class="tiles">';
+    for(const s of SYSTEMS.filter(s=>s.cat===c)){const x=rstatus(a.id,s.id),cls={"回答済み":"t-ans","調査中":"t-inv","未回答":"t-una","対象外":"t-na"}[x],cf=STATE.confirms[a.id+"|"+s.id];
+      h+='<div class="tile '+cls+'" title="'+x+'" onclick="location.hash=\''+(x==="対象外"?"system/"+s.id:"form/"+a.id+"/"+s.id)+'\'"><div class="id">'+s.id+(cf?' '+uChip(cf.level):'')+'</div>'+esc(s.name)+'<div style="font-size:10px;font-weight:700">'+(x==="対象外"?"":x+(x==="未回答"&&a.due<0?"・期限超過":""))+'</div></div>';}
+    h+='</div></div>';}
+  h+='</div>';
+  // 回答一覧
+  const rows=SYSTEMS.filter(s=>isTarget(M[s.id].st)).sort((x,y)=>["未回答","調査中","回答済み"].indexOf(rstatus(a.id,x.id))-["未回答","調査中","回答済み"].indexOf(rstatus(a.id,y.id)));
+  h+='<div class="card"><h3>回答の中身</h3><div class="tablewrap"><table><tr><th>システム</th><th>状況</th><th>①使用</th><th>②版</th><th>③外部から</th><th>④一時的な対策</th><th>⑤予定日</th><th>⑥補足</th><th>回答者</th><th>緊急度</th></tr>';
+  for(const s of rows){const r=resp(a.id,s.id),x=rstatus(a.id,s.id),cf=STATE.confirms[a.id+"|"+s.id],c=candidate(a,s,r);
+    h+='<tr class="click" onclick="location.hash=\'form/'+a.id+'/'+s.id+'\'"><td>'+s.id+' '+esc(s.name)+'<div class="muted">'+esc(s.vendor)+'</div></td><td>'+rsChip(x)+(x==="未回答"&&a.due<0?'<div class="over">期限超過</div>':'')+'</td>';
+    if(r&&r.status==="回答済み") h+='<td>'+esc(r.used)+'</td><td>'+esc(r.ver||"—")+'</td><td>'+esc(r.exposure)+'</td><td>'+(r.miti==="ある"?esc(r.mitiText||"あり"):"なし")+'</td><td>'+esc(r.fix?(r.fix==="未定"?"未定":fmt(new Date(r.fix+"T00:00:00"))):"—")+'</td><td>'+esc(r.note||"")+'</td><td>'+esc(r.who)+'<div class="muted">'+esc(r.at)+'</div></td>';
+    else if(r) h+='<td colspan="5" class="muted">調査中</td><td>'+esc(r.note)+'</td><td>'+esc(r.who)+'</td>';
+    else h+='<td colspan="7" class="muted">まだ回答がありません'+(STATE.reminders[a.id]?'（催促済み）':'')+'</td>';
+    h+='<td>'+(cf?uChip(cf.level)+'<div class="muted">確定</div>':uChip(c.level)+'<div class="muted">候補</div>')+'</td></tr>';}
+  h+='</table></div></div>';
+  app.innerHTML=h;
+}
+function remind(aid){
+  const a=AL[aid],una=SYSTEMS.filter(s=>rstatus(aid,s.id)==="未回答");
+  STATE.reminders[aid]={at:iso(TODAY),n:una.length};save();
+  const s=una[0];
+  modal('<h3>催促メール（見本）を '+una.length+' システムへ送りました</h3><div class="muted" style="margin-bottom:8px">送付先：'+una.map(x=>x.id).join("、")+'</div><div class="mail"><div class="hd"><div class="subj">【再送・回答のお願い】'+esc(a.title)+'｜'+s.id+' '+esc(s.name)+'</div><div>差出人：セキュリティ対応チーム（security@corp.example.com）</div><div>宛先：'+[...s.inner,...s.vend].map(p=>esc(p.name)).join("、")+'</div></div><div class="bd">'+s.id+' '+esc(s.name)+' をご担当の皆さま\n\n'+fmt(addDays(a.pub))+' にお送りした確認のお願いについて、<b>まだ回答をいただけていません。</b>\n回答期限：'+fmt(addDays(a.due))+' 17:00'+(a.due<0?'（すでに過ぎています）':'')+'\n\n'+(a.exploited?'この脆弱性は<b>すでに攻撃に悪用されています</b>。':'')+'「調査中」だけでも構いませんので、まずは状況をお知らせください。\n<a class="cta" href="#form/'+a.id+'/'+s.id+'">回答ページを開く</a>\n\n※本日中に回答がない場合は、システム責任者の方へお電話でご連絡します。</div></div>');
+  renderTrack(aid);
+}
+function resetDemo(){STATE=seed();save();renderTrack();toast("デモデータに戻しました");}
+
+// ---------- ルーター ----------
+function render(){
+  const [r,p1,p2]=(location.hash.replace(/^#/,"")||"map").split("/");
+  document.querySelectorAll("#nav a").forEach(x=>x.classList.toggle("on",x.dataset.r===r||(r==="system"&&x.dataset.r==="ledger")));
+  closeModal();
+  if(r==="ledger")renderLedger();
+  else if(r==="system")renderSystem(p1);
+  else if(r==="notify")renderNotify(p1);
+  else if(r==="form")renderForm(p1,p2);
+  else if(r==="track")renderTrack(p1);
+  else renderMap();
+  window.scrollTo(0,0);
+}
+window.addEventListener("hashchange",render);
+render();
+</script>
+</body>
+</html>
