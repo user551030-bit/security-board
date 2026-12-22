@@ -126,6 +126,36 @@ footer{text-align:center;color:var(--sub);font-size:11px;padding:20px}
   header{padding:10px 12px}
   main{padding:10px}
 }
+/* 台帳（7つの箱） */
+.btn{white-space:nowrap}
+.ttl{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px}
+.ttl h2,.ttl h3{margin:0}
+.stg{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:10px}
+.stgc{border:1px solid var(--line);border-radius:8px;padding:10px 12px}
+.stgc b{font-size:24px;line-height:1.3}
+.stgc .bar{margin:4px 0 6px}
+.flt{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.flt input{flex:1 1 200px;min-width:0}
+.nm{color:var(--ink);font-weight:700;text-decoration:none}
+.bxs{display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:8px;margin-bottom:10px}
+.bx{border:1px solid var(--line);border-radius:8px;padding:8px 10px;text-decoration:none;color:var(--ink);font-size:12px;font-weight:700;display:flex;flex-direction:column;gap:5px}
+.bx:hover{border-color:var(--brand2)}
+.bx .muted{font-weight:400}
+.fr{display:grid;grid-template-columns:minmax(110px,170px) 1fr minmax(120px,auto);gap:4px 12px;padding:7px 0;border-top:1px solid var(--line);font-size:13px}
+.fr.fh{border-top:none;padding:0 0 4px;color:var(--sub);font-size:12px}
+.fl{color:var(--sub)}
+.fw{color:var(--sub);font-size:12px;text-align:right}
+.lks{display:flex;gap:6px;flex-wrap:wrap}
+.lk{border:1px solid var(--line);border-radius:8px;padding:5px 10px;text-decoration:none;color:var(--ink);font-size:12px;display:flex;flex-direction:column}
+.lk:hover{border-color:var(--brand2)}
+.card{scroll-margin-top:8px}
+@media (max-width:860px){
+  .stg{grid-template-columns:1fr}
+  .bxs{grid-template-columns:1fr 1fr}
+  .fr{grid-template-columns:110px 1fr}
+  .fr .fw{grid-column:2;text-align:left}
+  .fr.fh{display:none}
+}
 </style>
 </head>
 <body>
@@ -340,34 +370,135 @@ function renderMap(){
   app.innerHTML=h;
 }
 
-// ---------- ② 台帳 ----------
-let LF={q:"",cat:"",sbom:""};
+// ---------- ② 台帳（7つの箱） ----------
+const BOXES = ["基本","連絡先","重要度","置き場所と入口","部品（SBOM）","つながり","契約と対応"];
+const STAGES = {1:"連絡がつき、優先順位をつけられる",2:"脆弱性に該当するか判定できる",3:"影響の広がりと、直す段取りまで見える"};
+// 記入用 Excel もこの定義から作る（JSON の書き方を崩さないこと）
+const FIELDS = /*FIELDS-BEGIN*/[
+ {"b":1,"k":"use","l":"用途","s":1,"why":"何のシステムか、誰が見ても分かるようにする","ask":"業務部門","ex":"店舗のレジ会計と売上の記録"},
+ {"b":1,"k":"state","l":"稼働状況","s":1,"why":"廃止間近なら、直さず止める判断もできる","ask":"システム担当","ex":"稼働中","o":["稼働中","更改予定","廃止予定"]},
+ {"b":1,"k":"plan","l":"更改・廃止の予定","s":1,"why":"直すか、入れ替えまで持たせるかを決める","ask":"システム担当","ex":"2029年度に更改"},
+ {"b":2,"k":"owner","l":"システム責任者","s":1,"why":"止める・直すの最終判断をする人","ask":"システム担当","ex":"山田 太郎"},
+ {"b":2,"k":"ops","l":"運用担当","s":1,"why":"最初に確認の連絡を送る相手","ask":"システム担当","ex":"鈴木 花子"},
+ {"b":2,"k":"vc","l":"ベンダーの窓口","s":1,"why":"版の確認と修正の作業を頼む相手","ask":"システム担当","ex":"保守窓口 佐藤"},
+ {"b":2,"k":"night","l":"夜間・休日の連絡先","s":1,"why":"緊急度 S のとき、すぐ動けるかが決まる","ask":"ベンダー","ex":"24時間受付の電話番号"},
+ {"b":3,"k":"level","l":"重要度","s":1,"why":"どのシステムから手をつけるかの順番になる","ask":"業務部門","ex":"高","o":["高","中","低"]},
+ {"b":3,"k":"impact","l":"止まったときの影響","s":1,"why":"重要度の根拠になる","ask":"業務部門","ex":"店舗の会計ができない"},
+ {"b":3,"k":"rto","l":"復旧の目標時間","s":1,"why":"更新のために止めてよい時間の目安になる","ask":"業務部門","ex":"2時間以内"},
+ {"b":3,"k":"pii","l":"個人情報","s":1,"why":"漏れたときの報告義務に関わる","ask":"業務部門","ex":"あり","o":["あり","なし"]},
+ {"b":3,"k":"pay","l":"決済情報","s":1,"why":"カード業界の基準など、守る決まりが増える","ask":"業務部門","ex":"あり","o":["あり","なし"]},
+ {"b":4,"k":"net","l":"インターネット公開","s":1,"why":"外から攻撃できるかどうかで緊急度が変わる","ask":"システム担当","ex":"社内のみ","o":["公開あり","社内のみ"]},
+ {"b":4,"k":"loc","l":"置き場所","s":3,"why":"誰が直せるか（自社か、クラウド事業者か）が分かる","ask":"ベンダー","ex":"自社データセンター","o":["自社データセンター","クラウド","クラウドサービス（SaaS）","店舗・事業所"]},
+ {"b":4,"k":"dev","l":"サーバー・機器","s":3,"why":"機器そのものの脆弱性に気づける","ask":"ベンダー","ex":"仮想サーバー 4台"},
+ {"b":4,"k":"entry","l":"外部からの入口","s":3,"why":"緊急時に、どこを閉じればよいかが分かる","ask":"ベンダー","ex":"Web画面、保守用VPN"},
+ {"b":5,"k":"prod","l":"製品名","s":2,"why":"脆弱性情報と突き合わせる鍵になる","ask":"ベンダー","ex":"Apache Tomcat"},
+ {"b":5,"k":"ver","l":"版（バージョン）","s":2,"why":"「可能性あり」を「該当」か「非該当」に決められる","ask":"ベンダー","ex":"9.0.80"},
+ {"b":5,"k":"eol","l":"サポート終了日","s":2,"why":"終了後は修正が出ない。更改の計画に使う","ask":"各製品の公表日","ex":"2027/3/31"},
+ {"b":5,"k":"sbom","l":"細かい部品の一覧（SBOM）","s":3,"why":"製品の中に隠れた部品の脆弱性にも気づける","ask":"ベンダー","ex":"受領済み"},
+ {"b":6,"k":"in","l":"データを受け取る元","s":3,"why":"相手が止まったとき、自分も影響を受けるか分かる","ask":"システム担当・ベンダー","ex":"SYS-17 商品マスタ"},
+ {"b":6,"k":"out","l":"データを渡す先","s":3,"why":"止めて直すとき、事前に知らせる相手が分かる","ask":"システム担当・ベンダー","ex":"SYS-25 売上集計"},
+ {"b":6,"k":"auth","l":"ログインの仕組み","s":3,"why":"共通の認証が破られたとき、影響する範囲が分かる","ask":"ベンダー","ex":"共通のID・認証基盤"},
+ {"b":7,"k":"scope","l":"保守の範囲","s":3,"why":"頼める作業と、頼めない作業の線引き","ask":"契約の担当","ex":"監視と障害対応"},
+ {"b":7,"k":"vuln","l":"脆弱性対応は契約内か","s":3,"why":"緊急時に、見積もりから始めずに済む","ask":"契約の担当・ベンダー","ex":"契約内","o":["契約内","契約外（都度見積もり）"]},
+ {"b":7,"k":"renew","l":"契約の更新時期","s":3,"why":"足りない条件を足せる機会","ask":"契約の担当","ex":"2027年3月"},
+ {"b":7,"k":"patch","l":"定期更新の時期","s":3,"why":"緊急度 B の「次の定期更新」がいつか分かる","ask":"ベンダー","ex":"毎月第3水曜の夜間"}
+]/*FIELDS-END*/;
+const USE = ["店舗のレジ会計と売上の記録","店舗にある端末の設定と更新の管理","店舗の発注・在庫・売上をまとめる店内サーバー","レジと決済端末をつなぐ","店頭の画面に広告やお知らせを流す","店舗の防犯カメラ映像の記録と確認","店舗の無線と、本部への安全な通信","冷蔵ケースと空調の温度の見張り","店舗スタッフの出退勤の記録","作業手順書を店舗に配る","店舗からの発注を取引先へ送る","売れ行きを予測して発注を助ける","物流センターとの出荷・納品データのやり取り","配送トラックの順路と時刻の管理","倉庫の入出庫と在庫の管理","取引先との受発注データの交換","全商品の名前・規格などの元データ","売価とキャンペーンの設定","製造工場への生産依頼と実績の受け取り","カード・電子マネー決済の中継","電子マネーの利用分の精算","カード売上をカード会社へ送る","公共料金などの収納の処理","会社の会計帳簿と決算","全店舗の売上の集計","加盟店ごとの精算金の計算","社員の経費の申請と支払い","会員ポイントの付与と利用","会員向けスマホアプリの土台","社員の人事情報と給与計算","社内のお知らせと申請の入口","社内外のメールと予定表","社員のログインをまとめて管理","本部と拠点をつなぐ通信網","売上や会員データの分析","契約書や規程の保管","社内のPC・ソフトの管理"];
+const L_HIGH=[1,3,4,7,11,13,16,17,20,21,22,23,26,29,32,33,34], L_LOW=[5,10,12,27,31,35,36,37], PAY=[1,3,4,20,21,22,23,26];
+// [渡す側, 受け取る側, 中身]
+const LINKS = [[17,1,"商品の情報"],[18,1,"売価"],[1,3,"売上"],[4,1,"決済の結果"],[3,11,"発注"],[3,25,"売上"],[11,16,"発注"],[16,13,"納品予定"],[13,15,"入出庫の指示"],[13,14,"配送の依頼"],[12,11,"発注の推奨数"],[25,12,"売上の実績"],[17,11,"商品の情報"],[11,19,"生産の依頼"],[4,20,"決済の依頼"],[20,21,"電子マネーの利用分"],[20,22,"カードの利用分"],[21,24,"精算の結果"],[22,24,"売上の確定分"],[23,24,"収納の実績"],[25,26,"店舗別の売上"],[26,24,"精算の結果"],[27,24,"経費"],[1,28,"購入の記録"],[28,29,"ポイント残高"],[29,35,"会員の利用状況"],[25,35,"売上"],[9,30,"勤怠"],[30,24,"給与"],[30,33,"社員の情報"],[33,31,"ログイン情報"],[33,32,"ログイン情報"],[2,1,"端末の設定"]];
+const EOL = [["Windows Server 2016","2027-01-12"],["Windows Server 2019","2029-01-09"],["Windows Server 2022","2031-10-14"],["Windows 10 IoT 21H2","2032-01-13"],["Linux 7.","2024-06-30"],["Linux 8.","2029-05-31"],["Linux 9.","2032-05-31"],["PHP 7.4","2022-11-28"],["PHP 8.1","2025-12-31"],["PHP 8.2","2026-12-31"],["PHP 8.3","2027-12-31"],["OpenSSL 3.0","2026-09-07"],["OpenSSL 3.1","2025-03-14"],["Apache Tomcat 9.0","2027-03-31"],["Spring Framework 5.3","2024-08-31"],["Python 3.11","2027-10-31"],["SQLデータベース 2019","2030-01-08"]];
+function eolOf(c){const x=EOL.find(e=>(c.name+" "+c.ver).indexOf(e[0])===0);if(!x)return null;const d=new Date(x[1]+"T00:00:00"),left=Math.round((d-TODAY)/86400000);return {d,left,st:left<0?"over":left<=365?"soon":"ok"};}
+function ymd(d){return d.getFullYear()+"/"+(d.getMonth()+1)+"/"+d.getDate();}
+function eolChip(c){const e=eolOf(c);return !e?'<span class="chip c-yel">不明</span>':e.st==="over"?'<span class="chip c-red">終了 '+ymd(e.d)+'</span>':e.st==="soon"?'<span class="chip c-yel">1年以内 '+ymd(e.d)+'</span>':'<span class="muted">'+ymd(e.d)+'</span>';}
+function eolOver(s){return s.comps.filter(c=>{const e=eolOf(c);return e&&e.st==="over";}).length;}
+// 各項目の状態: ok=わかった / unk=不明（調べたが分からない） / non=未調査
+const FST = {ok:{l:"わかった",c:"c-grn"},unk:{l:"不明",c:"c-yel"},non:{l:"未調査",c:"c-gry"}};
+function buildLedger(s){
+  const n=s.n, lv=L_HIGH.includes(n)?"高":L_LOW.includes(n)?"低":"中", srv=s.comps.find(c=>c.layer==="サーバー"), F={};
+  const set=(k,st,v)=>{const r=rnd(k+n);F[k]={st,v:st==="ok"?v:"",at:st==="non"?null:addDays(-Math.floor(5+r*(r>.85?330:120))),by:st==="non"?"":(rnd("w"+k+n)>.5?s.inner[1].name:s.inner[0].name)};};
+  const known=(k,v,p,q)=>{const r=rnd("f"+k+n);set(k,r<p?"ok":r<q?"unk":"non",v);};
+  set("use","ok",USE[n-1]);
+  const st=n===37||n===10?"廃止予定":[18,25,15,26].includes(n)?"更改予定":"稼働中"; set("state","ok",st);
+  known("plan",st==="稼働中"?"予定なし":st==="更改予定"?"2027年度に更改":"2027年度に廃止",.72,.88);
+  set("owner","ok",s.inner[0].name+"（"+s.dept+"）"); set("ops","ok",s.inner[1].name+"（"+s.dept+"）"); set("vc","ok",s.vend[0].name+"（"+s.vendor+"）");
+  known("night",lv==="高"?"ベンダーの24時間窓口":"自社の運用担当の携帯",.6,.82);
+  set("level","ok",lv);
+  known("impact",{"高":"店舗の営業やお客さまの支払いに、すぐ影響が出る","中":"その日の業務が遅れる。手作業で代わりができる","低":"数日止まっても、業務は続けられる"}[lv],.9,.95);
+  known("rto",{"高":"2時間以内","中":"翌営業日まで","低":"3営業日以内"}[lv],.7,.85);
+  set("pii","ok",s.sens&&![4,24,25].includes(n)?"あり":"なし"); set("pay","ok",PAY.includes(n)?"あり":"なし");
+  set("net","ok",s.net?"公開あり":"社内のみ");
+  if(srv){const w=srv.name; set("loc","ok",w.indexOf("クラウドサービス")===0?"クラウドサービス（SaaS）":w.indexOf("クラウド")===0?"クラウド":w.indexOf("オンプレ")===0?"自社データセンター":"店舗・事業所"); set("dev","ok",srv.name+" "+srv.ver);
+    if(s.net)known("entry",w.indexOf("VPN")===0?"VPN の接続口":"Web画面（https）、保守用VPN",.6,.75); else set("entry","ok","なし（社内のみ）");}
+  else {known("loc","自社データセンター",0,.35);set("dev","non");set("entry",s.net?"non":"ok","なし（社内のみ）");}
+  const nm=[...s.comps.map(c=>c.name),...s.names];
+  set("prod",nm.length?"ok":"non",nm.length+" 製品");
+  set("ver",s.sbom==="full"?"ok":s.sbom==="partial"?"unk":"non","すべて登録済み");
+  set("eol",s.sbom==="full"?(s.comps.filter(c=>c.layer!=="サーバー").every(eolOf)?"ok":"unk"):s.sbom==="partial"?"unk":"non","すべて登録済み");
+  set("sbom",s.sbom==="full"&&n%4===1?"ok":s.sbom==="full"&&n%4===2?"unk":"non","ベンダーから受領済み");
+  const lk=LINKED.includes(n), inn=LINKS.filter(x=>x[1]===n), out=LINKS.filter(x=>x[0]===n);
+  set("in",lk?"ok":"non",inn.length?inn.length+" システム":"なし"); set("out",lk?"ok":"non",out.length?out.length+" システム":"なし");
+  known("auth",s.cat==="本部・共通系"||s.cat==="決済・会計系"?"共通のID・認証基盤（SYS-33）":"システム独自のログイン",.45,.55);
+  known("scope",n%2?"監視と障害対応":"監視・障害対応・定期更新",.5,.65);
+  known("vuln",n%3?"契約外（都度見積もり）":"契約内",.35,.65);
+  known("renew","2027年"+(n%2?"3月":"9月"),.55,.62);
+  known("patch",n%2?"毎月第3水曜の夜間":"3か月に1回",.4,.55);
+  return F;
+}
+const LINKED=[1,4,11,13,16,17,20,21,24,28,29,33];
+const LED = Object.fromEntries(SYSTEMS.map(s=>[s.id,buildLedger(s)]));
+function fill(ss,fs){const r={ok:0,unk:0,non:0,all:0};for(const s of ss)for(const f of fs){r[LED[s.id][f.k].st]++;r.all++;}r.p=Math.round(r.ok/r.all*100);return r;}
+function fbar(r,w){return '<div class="bar" style="'+(w||"")+'" title="わかった '+r.ok+'／不明 '+r.unk+'／未調査 '+r.non+'"><i style="width:'+r.ok/r.all*100+'%;background:var(--grn)"></i><i style="width:'+r.unk/r.all*100+'%;background:#e3b341"></i></div>';}
+const LEGEND='<div class="legend"><span><span class="sw" style="background:var(--grn)"></span>わかった</span><span><span class="sw" style="background:#e3b341"></span>不明（調べたが分からない）</span><span><span class="sw" style="background:#eef1f4"></span>未調査</span></div>';
+let LF={q:"",cat:"",sbom:"",lv:"",sort:""};
 function activeAlerts(s){return ALERTS.filter(a=>["hit","maybe"].indexOf(MATCH[a.id][s.id].st)>=0);}
+function lvChip(v){return '<span class="chip '+({"高":"c-red","中":"c-yel","低":"c-gry"})[v]+'">'+v+'</span>';}
 function renderLedger(){
-  let h='<div class="steps"><span class="step">システム台帳</span><span class="muted">37システムの一覧。部品表がどこまで揃っているかも一緒に見えます。</span></div><div class="card"><div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px"><input id="lq" placeholder="システム名・部署・ベンダーで検索" style="flex:1;min-width:180px" value="'+esc(LF.q)+'"><select id="lc"><option value="">すべての分類</option>'+CATS.map(c=>'<option'+(LF.cat===c?" selected":"")+'>'+c+'</option>').join("")+'</select><select id="ls"><option value="">部品表：すべて</option>'+Object.entries(SBOM_LABEL).map(([k,v])=>'<option value="'+k+'"'+(LF.sbom===k?" selected":"")+'>部品表：'+v+'</option>').join("")+'</select></div>';
-  const full=SYSTEMS.filter(s=>s.sbom==="full").length,part=SYSTEMS.filter(s=>s.sbom==="partial").length,none=SYSTEMS.filter(s=>s.sbom==="none").length;
-  h+='<div class="kv" style="margin-bottom:10px"><span class="muted">部品表の整備状況：</span><span class="chip c-grn">完備 '+full+'</span><span class="chip c-yel">一部 '+part+'</span><span class="chip c-gry">なし '+none+'</span><div class="bar" style="flex:1;max-width:280px;align-self:center"><i style="width:'+full/37*100+'%;background:var(--grn)"></i><i style="width:'+part/37*100+'%;background:#e3b341"></i><i style="width:'+none/37*100+'%;background:#b7c0ca"></i></div></div>';
-  h+='<div class="tablewrap"><table id="lt"></table></div></div>';
+  const sel=(id,first,opts,cur)=>'<select id="'+id+'" aria-label="'+first+'"><option value="">'+first+'</option>'+opts.map(([v,l])=>'<option value="'+v+'"'+(cur===v?" selected":"")+'>'+l+'</option>').join("")+'</select>';
+  let h='<div class="steps"><span class="step">システム台帳</span><span class="muted">37システムの情報を、7つの箱に分けて管理します。行を押すと中身が開きます。</span></div>';
+  h+='<div class="card"><div class="ttl"><h3>台帳はどこまで埋まったか</h3><a class="btn small ghost" href="#frame">7つの箱と項目の一覧</a></div><div class="stg">';
+  for(const k of [1,2,3]){const r=fill(SYSTEMS,FIELDS.filter(f=>f.s===k));h+='<div class="stgc"><div class="muted">第'+k+'段階</div><b>'+r.p+'%</b>'+fbar(r)+'<div class="muted">'+STAGES[k]+'</div></div>';}
+  h+='</div>'+LEGEND+'</div>';
+  h+='<div class="card"><div class="flt"><input id="lq" aria-label="検索" placeholder="システム名・部署・ベンダーで検索" value="'+esc(LF.q)+'">'+sel("lc","すべての分類",CATS.map(c=>[c,c]),LF.cat)+sel("ll","重要度：すべて",["高","中","低"].map(c=>[c,"重要度："+c]),LF.lv)+sel("ls","部品表：すべて",Object.entries(SBOM_LABEL).map(([k,v])=>[k,"部品表："+v]),LF.sbom)+sel("lo","番号順",[["fill","埋まっていない順"]],LF.sort)+'</div><div class="tablewrap"><table id="lt"></table></div></div>';
   app.innerHTML=h;
   const draw=()=>{
     const q=LF.q.trim();
-    const rows=SYSTEMS.filter(s=>(!LF.cat||s.cat===LF.cat)&&(!LF.sbom||s.sbom===LF.sbom)&&(!q||(s.id+s.name+s.dept+s.vendor).indexOf(q)>=0));
-    let t='<tr><th>番号</th><th>システム名</th><th>分類</th><th>自社担当</th><th>ベンダー</th><th>部品表</th><th>外部公開</th><th>該当中の脆弱性</th></tr>';
-    for(const s of rows){const n=activeAlerts(s).length;t+='<tr class="click" onclick="location.hash=\'system/'+s.id+'\'"><td><b>'+s.id+'</b></td><td>'+esc(s.name)+(s.sens?' <span class="chip c-blue">決済・個人情報</span>':'')+'</td><td>'+s.cat+'</td><td>'+esc(s.dept)+'</td><td>'+esc(s.vendor)+'</td><td><span class="chip '+({full:"c-grn",partial:"c-yel",none:"c-gry"})[s.sbom]+'">'+SBOM_LABEL[s.sbom]+'</span></td><td>'+(s.net?"あり":"—")+'</td><td>'+(n?'<span class="chip c-red">'+n+' 件</span>':(s.sbom==="none"?'<span class="chip c-gry">判定不可</span>':'<span class="muted">0</span>'))+'</td></tr>';}
-    if(!rows.length)t+='<tr><td colspan="8" class="muted">該当するシステムがありません</td></tr>';
+    const rows=SYSTEMS.filter(s=>(!LF.cat||s.cat===LF.cat)&&(!LF.sbom||s.sbom===LF.sbom)&&(!LF.lv||LED[s.id].level.v===LF.lv)&&(!q||(s.id+s.name+s.dept+s.vendor).indexOf(q)>=0));
+    if(LF.sort==="fill")rows.sort((a,b)=>fill([a],FIELDS).p-fill([b],FIELDS).p);
+    let t='<tr><th>番号</th><th>システム名</th><th>埋まり具合</th><th>重要度</th><th>外部公開</th><th>部品表</th><th>サポート切れ</th><th>該当中の脆弱性</th><th>自社担当</th><th>ベンダー</th></tr>';
+    for(const s of rows){const n=activeAlerts(s).length,r=fill([s],FIELDS),eo=eolOver(s);t+='<tr class="click" onclick="location.hash=\'system/'+s.id+'\'"><td><b>'+s.id+'</b></td><td style="min-width:130px"><a class="nm" href="#system/'+s.id+'">'+esc(s.name)+'</a><div class="muted">'+s.cat+'</div></td><td><b>'+r.p+'%</b>'+fbar(r,"min-width:80px;height:8px")+'</td><td>'+lvChip(LED[s.id].level.v)+'</td><td>'+(s.net?"あり":"—")+'</td><td><span class="chip '+({full:"c-grn",partial:"c-yel",none:"c-gry"})[s.sbom]+'">'+SBOM_LABEL[s.sbom]+'</span></td><td>'+(eo?'<span class="chip c-red">'+eo+' 件</span>':LED[s.id].eol.st==="ok"?'<span class="muted">0</span>':s.sbom==="full"?'<span class="chip c-yel">一部不明</span>':'<span class="chip c-gry">判定不可</span>')+'</td><td>'+(n?'<span class="chip c-red">'+n+' 件</span>':(s.sbom==="none"?'<span class="chip c-gry">判定不可</span>':'<span class="muted">0</span>'))+'</td><td>'+esc(s.dept)+'</td><td>'+esc(s.vendor)+'</td></tr>';}
+    if(!rows.length)t+='<tr><td colspan="10" class="muted">該当するシステムがありません</td></tr>';
     document.getElementById("lt").innerHTML=t;
   };
   draw();
   document.getElementById("lq").oninput=e=>{LF.q=e.target.value;draw();};
-  document.getElementById("lc").onchange=e=>{LF.cat=e.target.value;draw();};
-  document.getElementById("ls").onchange=e=>{LF.sbom=e.target.value;draw();};
+  for(const [id,k] of [["lc","cat"],["ll","lv"],["ls","sbom"],["lo","sort"]])document.getElementById(id).onchange=e=>{LF[k]=e.target.value;draw();};
+}
+
+// ---------- 枠組みの一覧 ----------
+function renderFrame(){
+  let h='<div style="margin-bottom:8px"><a href="#ledger">← システム台帳へ</a></div><div class="card"><div class="ttl"><h2>システム台帳の枠組み（7つの箱・'+FIELDS.length+'項目）</h2><a class="btn small" href="ledger-template.xlsx" download>記入用 Excel</a></div><div class="stg">';
+  for(const k of [1,2,3])h+='<div class="stgc"><b style="font-size:15px">第'+k+'段階（'+FIELDS.filter(f=>f.s===k).length+'項目）</b><div class="muted">'+STAGES[k]+'</div></div>';
+  h+='</div></div>';
+  BOXES.forEach((b,i)=>{h+='<div class="card"><h3>'+(i+1)+'．'+b+'</h3><div class="tablewrap"><table><tr><th>項目</th><th>段階</th><th>なぜ要るか</th><th>聞く相手</th><th>記入例</th></tr>';
+    for(const f of FIELDS.filter(f=>f.b===i+1))h+='<tr><td style="min-width:110px"><b>'+f.l+'</b></td><td><span class="chip c-blue">第'+f.s+'</span></td><td style="min-width:180px">'+f.why+'</td><td style="min-width:90px">'+f.ask+'</td><td class="muted" style="min-width:110px">'+f.ex+'</td></tr>';
+    h+='</table></div></div>';});
+  app.innerHTML=h;
 }
 
 // ---------- システム詳細 ----------
 const HIST = [["OpenSSH の脆弱性","B","次の定期更新で適用済み"],["Microsoft 月例更新","B","定期更新で適用済み"],["Apache HTTP Server の脆弱性","C","使用していないため対応不要"],["ブラウザの緊急更新","A","3日以内に適用済み"],["Java 実行環境の脆弱性","A","5日で適用済み"],["VPN 装置の脆弱性","S","夜間に緊急適用済み"]];
+function fieldRow(s,f){
+  const x=LED[s.id][f.k], old=x.at&&(TODAY-x.at)/86400000>180;
+  return '<div class="fr"><div class="fl">'+f.l+'</div><div class="fv">'+(x.st==="ok"?esc(x.v):'<span class="chip '+FST[x.st].c+'">'+FST[x.st].l+'</span>')+'</div><div class="fw">'+(x.at?ymd(x.at)+' '+esc(x.by)+(old?' <span class="chip c-yel">半年以上前</span>':''):"—")+'</div></div>';
+}
 function renderSystem(id){
   const s=SYS[id]; if(!s){app.innerHTML='<div class="card">システムが見つかりません。</div>';return;}
-  let h='<div style="margin-bottom:8px"><a href="#ledger">← システム台帳へ</a></div><div class="card"><div class="muted">'+s.cat+'</div><h2 style="margin:2px 0">'+s.id+'　'+esc(s.name)+'</h2><div class="kv"><span class="chip c-blue">自社担当：'+esc(s.dept)+'</span><span class="chip c-blue">ベンダー：'+esc(s.vendor)+'</span><span class="chip '+({full:"c-grn",partial:"c-yel",none:"c-gry"})[s.sbom]+'">部品表：'+SBOM_LABEL[s.sbom]+'</span>'+(s.net?'<span class="chip c-yel">インターネットに公開</span>':'<span class="chip c-wht">社内のみ</span>')+(s.sens?'<span class="chip c-red">決済・個人情報を扱う</span>':'')+'</div></div>';
+  const all=fill([s],FIELDS);
+  let h='<div style="margin-bottom:8px"><a href="#ledger">← システム台帳へ</a></div><div class="card"><div class="muted">'+s.cat+'</div><h2 style="margin:2px 0">'+s.id+'　'+esc(s.name)+'</h2><div class="kv"><span class="chip c-blue">自社担当：'+esc(s.dept)+'</span><span class="chip c-blue">ベンダー：'+esc(s.vendor)+'</span><span class="chip c-wht">重要度：'+LED[s.id].level.v+'</span>'+(s.net?'<span class="chip c-yel">インターネットに公開</span>':'<span class="chip c-wht">社内のみ</span>')+(s.sens?'<span class="chip c-red">決済・個人情報を扱う</span>':'')+(eolOver(s)?'<span class="chip c-red">サポート切れ '+eolOver(s)+' 件</span>':'')+'</div>';
+  h+='<div class="ttl" style="margin-top:12px"><h3>台帳の埋まり具合　'+all.p+'%</h3></div><div class="bxs">';
+  BOXES.forEach((b,i)=>{const r=fill([s],FIELDS.filter(f=>f.b===i+1));h+='<a class="bx" href="javascript:void 0" onclick="document.getElementById(\'bx'+(i+1)+'\').scrollIntoView({behavior:\'smooth\'});return false"><span>'+(i+1)+'．'+b+'</span>'+fbar(r,"min-width:0;height:8px")+'<span class="muted">'+r.ok+'／'+r.all+'</span></a>';});
+  h+='</div>'+LEGEND+'</div>';
   // 今の該当
   const cur=ALERTS.filter(a=>isTarget(MATCH[a.id][s.id].st));
   h+='<div class="card"><h3>今、確認が必要な脆弱性（'+cur.length+'件）</h3>';
@@ -377,26 +508,35 @@ function renderSystem(id){
       h+='<tr><td><div class="muted">'+a.cve+'</div>'+esc(a.title)+'</td><td>'+stChip(m.st)+'<div class="muted">'+esc(m.why)+'</div></td><td>'+rsChip(rs)+'</td><td>'+(cf?uChip(cf.level)+' <span class="muted">確定</span>':uChip(c.level)+' <span class="muted">候補</span>')+'</td><td><a class="btn small ghost" href="#form/'+a.id+'/'+s.id+'">回答画面</a></td></tr>';}
     h+='</table></div>';}
   h+='</div>';
-  // 部品表
-  h+='<div class="grid2"><div class="card"><h3>構成（部品表）</h3>';
-  if(s.sbom==="none") h+='<div class="notice">部品表が未登録です。脆弱性が出るたびに判定できず、毎回「情報不足」として確認の依頼が届きます。<br><b>部品表を登録すると、自動で判定できるようになります。</b></div>';
-  else{
-    if(s.sbom==="partial")h+='<div class="notice" style="margin-bottom:8px">部品表は一部のみです。製品名だけ分かっているもの：'+esc(s.names.join("、"))+'（版は不明）</div>';
-    h+='<table><tr><th>層</th><th>部品</th><th>版</th><th>状態</th></tr>';
-    for(const c of s.comps){const hits=ALERTS.filter(a=>c.name.indexOf(a.product)===0&&a.affected.some(p=>c.ver.indexOf(p)===0));
-      h+='<tr><td class="muted">'+c.layer+'</td><td>'+esc(c.name)+'</td><td>'+esc(c.ver)+'</td><td>'+(hits.length?hits.map(a=>'<span class="chip c-red" title="'+esc(a.title)+'">'+a.cve+'</span>').join(" "):'<span class="chip c-grn">問題なし</span>')+'</td></tr>';}
-    h+='</table><div class="muted" style="margin-top:6px">最終更新：'+fmt(addDays(-20-s.n))+'　登録者：'+esc(s.vend[0].name)+'（'+esc(s.vendor)+'）</div>';
-  }
-  h+='</div><div class="card"><h3>連絡先（脆弱性の通知はこの全員に届きます）</h3><div class="muted" style="margin-bottom:4px">自社</div>';
-  for(const p of s.inner)h+='<div class="person"><b>'+esc(p.name)+'</b>　<span class="r">'+esc(p.org)+'・'+p.role+'</span><div class="r">☎ '+p.tel+'　✉ '+p.mail+'</div></div>';
-  h+='<div class="muted" style="margin:8px 0 4px">ベンダー</div>';
-  for(const p of s.vend)h+='<div class="person"><b>'+esc(p.name)+'</b>　<span class="r">'+esc(p.org)+'・'+p.role+'</span><div class="r">☎ '+p.tel+'　✉ '+p.mail+'</div></div>';
-  h+='</div></div>';
+  // 7つの箱
+  const extra={2:people,5:parts,6:links};
+  const box=i=>'<div class="card" id="bx'+i+'"><h3>'+i+'．'+BOXES[i-1]+'</h3><div class="fr fh"><div class="fl">項目</div><div class="fv">内容</div><div class="fw">確認した日・人</div></div>'+FIELDS.filter(f=>f.b===i).map(f=>fieldRow(s,f)).join("")+(extra[i]?extra[i](s):"")+'</div>';
+  h+=box(1)+box(2)+'<div class="grid2">'+box(3)+box(4)+'</div>'+box(5)+'<div class="grid2">'+box(6)+box(7)+'</div>';
   // 履歴
   h+='<div class="card"><h3>過去の対応履歴</h3><table><tr><th>時期</th><th>脆弱性</th><th>緊急度</th><th>結果</th></tr>';
   for(let k=0;k<3;k++){const x=HIST[(s.n+k*2)%HIST.length];const d=addDays(-30*(k+1)-s.n);h+='<tr><td>'+d.getFullYear()+'/'+(d.getMonth()+1)+'</td><td>'+x[0]+'</td><td>'+uChip(x[1])+'</td><td>'+x[2]+'</td></tr>';}
   h+='</table></div>';
   app.innerHTML=h;
+}
+function people(s){
+  const p1=p=>'<div class="person"><b>'+esc(p.name)+'</b>　<span class="r">'+esc(p.org)+'・'+p.role+'</span><div class="r">☎ '+p.tel+'　✉ '+p.mail+'</div></div>';
+  return '<div class="muted" style="margin:12px 0 6px">脆弱性の通知はこの全員に届きます</div><div class="grid2" style="gap:0 14px"><div>'+s.inner.map(p1).join("")+'</div><div>'+s.vend.map(p1).join("")+'</div></div>';
+}
+function parts(s){
+  if(s.sbom==="none")return '<div class="notice" style="margin-top:12px">製品名がまだ登録されていません。脆弱性が出るたびに「情報不足」として確認の依頼が届きます。<b>製品名と版を登録すると、自動で判定できるようになります。</b></div>';
+  let h='<div class="tablewrap" style="margin-top:12px"><table><tr><th>層</th><th>製品名</th><th>版</th><th>サポート終了日</th><th>脆弱性</th></tr>';
+  for(const c of s.comps){const hits=ALERTS.filter(a=>c.name.indexOf(a.product)===0&&a.affected.some(p=>c.ver.indexOf(p)===0));
+    h+='<tr><td class="muted">'+c.layer+'</td><td>'+esc(c.name)+'</td><td>'+esc(c.ver)+'</td><td>'+(c.layer==="サーバー"?'<span class="muted">—</span>':eolChip(c))+'</td><td>'+(hits.length?hits.map(a=>'<span class="chip c-red" title="'+esc(a.title)+'">'+a.cve+'</span>').join(" "):'<span class="chip c-grn">該当なし</span>')+'</td></tr>';}
+  for(const x of s.names)h+='<tr><td class="muted">—</td><td>'+esc(x)+'</td><td><span class="chip c-yel">不明</span></td><td><span class="chip c-yel">不明</span></td><td>'+(ALERTS.some(a=>a.product===x)?'<span class="chip c-yel">可能性あり</span>':'<span class="chip c-gry">判定不可</span>')+'</td></tr>';
+  return h+'</table></div><div class="muted" style="margin-top:6px">サポート終了日は見本です。実際に使うときは、各製品の公表日を確かめて入れます。</div>';
+}
+function links(s){
+  const known=LINKED.includes(s.n);
+  const seen=x=>known||LINKED.includes(x), nm=n=>SYSTEMS[n-1];
+  const ls=(rows,i)=>rows.filter(x=>seen(x[i])).map(x=>'<a class="lk" href="#system/'+nm(x[i]).id+'"><b>'+esc(nm(x[i]).name)+'</b><span class="muted">'+x[2]+'</span></a>').join("");
+  const a=ls(LINKS.filter(x=>x[1]===s.n),0), b=ls(LINKS.filter(x=>x[0]===s.n),1);
+  if(!a&&!b)return "";
+  return (known?"":'<div class="notice" style="margin-top:12px">このシステムは未調査ですが、相手側の台帳に次のつながりが載っています。</div>')+(a?'<div class="muted" style="margin:12px 0 4px">受け取る元</div><div class="lks">'+a+'</div>':"")+(b?'<div class="muted" style="margin:10px 0 4px">渡す先（このシステムを止めると影響する相手）</div><div class="lks">'+b+'</div>':"");
 }
 
 // ---------- ③ 通知・緊急度 ----------
@@ -527,10 +667,11 @@ function resetDemo(){STATE=seed();save();renderTrack();toast("デモデータに
 // ---------- ルーター ----------
 function render(){
   const [r,p1,p2]=(location.hash.replace(/^#/,"")||"map").split("/");
-  document.querySelectorAll("#nav a").forEach(x=>x.classList.toggle("on",x.dataset.r===r||(r==="system"&&x.dataset.r==="ledger")));
+  document.querySelectorAll("#nav a").forEach(x=>x.classList.toggle("on",x.dataset.r===r||((r==="system"||r==="frame")&&x.dataset.r==="ledger")));
   closeModal();
   if(r==="ledger")renderLedger();
   else if(r==="system")renderSystem(p1);
+  else if(r==="frame")renderFrame();
   else if(r==="notify")renderNotify(p1);
   else if(r==="form")renderForm(p1,p2);
   else if(r==="track")renderTrack(p1);
